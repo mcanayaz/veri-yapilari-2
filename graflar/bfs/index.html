@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genişlik Öncelikli Arama (BFS) — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Genişlik öncelikli arama (BFS): kuyruk, seviyeler, BFS ağacı ve ağırlıksız graflarda en kısa yol; animasyonlu örnekler.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#0284c7;--accent2:#4f46e5">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">BFS</span>BFS Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Genişlik Öncelikli Arama (BFS)</h1>
+    <p class="sub">Grafı katman katman, suya atılan taşın halkaları gibi keşfetmek</p>
+    <p>BFS başlangıç düğümünden yayılır: önce 1 adım uzaktaki tüm düğümler, sonra 2 adım uzaktakiler… Bunu bir <b>kuyruk</b> (FIFO) sağlar. Sonuçta her düğümün başlangıca olan <b>en az kenarlı</b> uzaklığı bulunur; bu yüzden ağırlıksız graflarda en kısa yol algoritmasıdır.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Kuyrukla katman katman ilerlemek</h2>
+  <p class="intro">Bir labirentte ya da sosyal ağda "en az kaç adımda ulaşırım?" sorusunun cevabı BFS'tir. Algoritma, keşfedilen ama henüz işlenmemiş düğümleri bir kuyrukta bekletir; kuyruğun ilk giren ilk çıkar kuralı, yakın düğümlerin uzaklardan önce işlenmesini garanti eder.</p>
+  <div class="grid2 mb">
+    <div class="pseudo"><span class="f">BFS</span>(G, s):
+  <span class="k">her</span> v için: mesafe[v] ← ∞
+  mesafe[s] ← 0;  Q ← [s]
+  <span class="k">while</span> Q boş değil:
+    u ← Q.önden_çıkar()
+    <span class="k">for</span> u'nun her komşusu v:      <span class="c">// alfabe sırasıyla</span>
+      <span class="k">if</span> mesafe[v] = ∞:            <span class="c">// ilk kez görülüyor</span>
+        mesafe[v] ← mesafe[u] + 1
+        ebeveyn[v] ← u
+        Q.arkaya_ekle(v)</div>
+    <div class="card"><h3><span class="ic">✓</span>Akılda tutulacaklar</h3>
+      <ol class="rule-list">
+        <li>Bir düğüm kuyruğa <b>en fazla bir kez</b> girer: ilk görüldüğü anda işaretlenir.</li>
+        <li>Kuyruktaki düğümlerin mesafeleri en fazla 1 farklıdır (önce seviye k, sonra k + 1).</li>
+        <li>Ebeveyn bağlantıları bir <b>BFS ağacı</b> oluşturur; ağaçtaki yol, en az kenarlı yoldur.</li>
+        <li>Ağırlıklı graflarda BFS en kısa yolu <b>vermez</b>; orada Dijkstra gerekir.</li>
+      </ol></div>
+  </div>
+  <div class="callout info"><b>Uygulamalar:</b> sosyal ağda "arkadaşın arkadaşı" önerileri, ağ yayını (broadcast), satranç atının en az hamlesi, web tarayıcı robotları, iki parçalı graf testi ve bağlı bileşenleri bulma.</div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#f59e0b">işlenen düğüm</span><span style="--c:#3b82f6">kuyrukta / aday</span><span style="--c:#059669">tamamlanan</span><span style="--c:var(--accent)">BFS ağacı kenarı</span><span style="--c:#f59e0b">zaten keşfedilmiş komşu</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>BFS(A): seviyeler ve kuyruk</h3></div>
+    <p>Etiketler başlangıca uzaklıktır. Kuyruğun hep önden boşaldığını, yeni düğümlerin arkaya eklendiğini izleyin. G'ye hem D hem E üzerinden ulaşılabilir, ama ilk keşfeden kazanır.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Farklı başlangıç: BFS(H)</h3></div>
+    <p>Aynı graf, bu kez uçtaki H'den. Seviyeler ve ağaç tamamen değişir; BFS ağacı başlangıca bağlıdır.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex3">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Bağlı olmayan graf ve yönlü kenarlar</h3></div>
+    <p>Yönlü bir grafta BFS yalnızca okların yönünde ilerler. Başlangıçtan ulaşılamayan düğümlerin mesafesi ∞ kalır.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Bir graf ve başlangıç düğümü seçip BFS'i çalıştırın. Rastgele graflarla seviyelerin nasıl oluştuğunu deneyin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th>Ölçüt</th><th>Komşuluk listesi</th><th>Komşuluk matrisi</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>Süre</td><td class="good">O(V + E)</td><td>O(V²)</td><td>Her düğüm bir kez kuyruğa girer, her kenar bir (yönsüzde iki) kez bakılır</td></tr>
+        <tr><td>Ek bellek</td><td>O(V)</td><td>O(V)</td><td>Kuyruk + mesafe + ebeveyn dizileri</td></tr>
+        <tr><td>En kısa yol</td><td colspan="2">Ağırlıksız graflarda evet</td><td>Kenar sayısı en az olan yol</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">BFS ile DFS aynı iskelete sahiptir; tek fark bekleme yapısıdır: <b>kuyruk</b> → BFS, <b>yığın</b> → <a href="../dfs/index.html">DFS</a>.</div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="bfs" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Genişlik Öncelikli Arama (BFS)</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const B = G({ nodes: "A 0 1.6, B 1.6 0, C 1.6 3.2, D 3.2 0, E 3.2 1.6, F 3.2 3.2, G 4.8 1.6, H 6.2 1.6", edges: "A B, A C, B D, B E, C E, C F, D G, E G, F G, G H" });
+  const DG = G({ nodes: "A 0 1.2, B 1.8 0, C 1.8 2.4, D 3.6 0, E 3.6 2.4, F 5.2 1.2, X 5.2 3", edges: "A B, A C, B D, C B, C E, D F, E D, F E, X E", directed: true });
+  GR.example("ex1", { graph: B, algo: "bfs", opts: { start: "A" } });
+  GR.example("ex2", { graph: B, algo: "bfs", opts: { start: "H" } });
+  GR.example("ex3", { graph: DG, algo: "bfs", opts: { start: "A" } });
+  GR.hero(document.getElementById("hero"), { graph: B, algo: "bfs", opts: { start: "A" } });
+  GR.lab(document.getElementById("lab"), { algo: "bfs", start: true, kind: "unw", presets: [{ name: "8 düğümlü graf", graph: B, start: "A" }, { name: "Yönlü graf", graph: DG, start: "A" }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "BFS bekleyen düğümleri hangi yapıda tutar?", opts: ["Yığın", "Kuyruk", "Öncelik kuyruğu", "Küme"], a: 1, why: "İlk giren ilk çıkar kuralı, yakın düğümlerin önce işlenmesini sağlar." },
+    { q: "Komşuluk listesiyle BFS'in süresi nedir?", opts: ["O(V)", "O(E)", "O(V + E)", "O(V · E)"], a: 2, why: "Her düğüm bir kez çıkarılır, her kenar sabit sayıda kez incelenir." },
+    { q: "BFS hangi grafta en kısa yolu garanti eder?", opts: ["Ağırlıksız", "Negatif ağırlıklı", "Her ağırlıklı", "Hiçbiri"], a: 0, why: "BFS kenar sayısını en aza indirir; ağırlıklar farklıysa bu en kısa yol olmayabilir." },
+    { q: "Bir düğüm ne zaman \"keşfedildi\" olarak işaretlenmelidir?", opts: ["Kuyruktan çıkarken", "Kuyruğa eklenirken", "Tüm komşuları bitince", "Algoritma sonunda"], a: 1, why: "Eklenirken işaretlenmezse aynı düğüm kuyruğa birden çok kez girebilir." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

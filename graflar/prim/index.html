@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prim Algoritması — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Prim minimum kapsayan ağaç algoritması: tek ağacı en ucuz kenarla büyütme, anahtar değerleri ve öncelik kuyruğu; animasyonlu örnekler.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#16a34a;--accent2:#ca8a04">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">Pr</span>Prim Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Prim Algoritması</h1>
+    <p class="sub">Tek bir ağaçtan başla, her adımda ona en ucuz kenarla bir düğüm ekle</p>
+    <p>Prim, Dijkstra'ya çok benzer: bir başlangıç düğümünden tek bir ağaç büyütür. Her düğüm için ağaca bağlanmanın en ucuz yolunu (<b>anahtar</b>) tutar ve her adımda anahtarı en küçük düğümü ağaca ekler. Fark şudur: Dijkstra başlangıca uzaklığı, Prim ise <b>ağaca tek kenarlık</b> uzaklığı ölçer.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Minimum kapsayan ağaç ve Prim</h2>
+  <div class="card mb">
+    <h3><span class="ic">✓</span>Minimum kapsayan ağaç (MST) nedir?</h3>
+    <p>Bağlı, ağırlıklı ve yönsüz bir grafta <b>tüm düğümleri</b> birbirine bağlayan, döngüsüz ve <b>toplam ağırlığı en küçük</b> kenar kümesidir. V düğüm için tam V − 1 kenar içerir. Şehirleri en az kabloyla bağlamak, elektrik şebekesi ve boru hattı tasarımı, kümeleme ve yaklaşık gezgin satıcı çözümleri MST kullanır.</p>
+    <ol class="rule-list">
+      <li><b>Kesit özelliği:</b> düğümleri herhangi iki gruba ayırırsanız, iki grup arasındaki en hafif kenar bir MST'de mutlaka bulunur. Kruskal, Prim ve Sollin'in doğruluğu bu özelliğe dayanır.</li>
+      <li><b>Döngü özelliği:</b> bir döngüdeki en ağır kenar (tekse) hiçbir MST'de bulunmaz.</li>
+      <li>Kenar ağırlıkları farklıysa MST <b>tektir</b>; eşit ağırlıklar varsa farklı ağaçlar çıkabilir, ama toplam ağırlık hep aynıdır.</li>
+    </ol>
+  </div>
+  <div class="grid2 mb">
+    <div class="pseudo"><span class="f">PRIM</span>(G, r):
+  <span class="k">her</span> v için: anahtar[v] ← ∞
+  anahtar[r] ← 0;  PQ ← tüm düğümler
+  <span class="k">while</span> PQ boş değil:
+    u ← PQ.en_küçüğü_çıkar()       <span class="c">// ağaca ekle</span>
+    <span class="k">for</span> her (u, v, w) kenarı:
+      <span class="k">if</span> v ağaçta değil <span class="k">ve</span> w &lt; anahtar[v]:
+        anahtar[v] ← w            <span class="c">// Dijkstra: d[u] + w</span>
+        ebeveyn[v] ← u</div>
+    <div class="card"><h3><span class="ic">✓</span>Prim ve Dijkstra</h3>
+      <ol class="rule-list">
+        <li>İkisi de öncelik kuyruğundan en küçük değerli düğümü seçer.</li>
+        <li>Dijkstra'da değer <b>d[u] + w</b> (toplam yol), Prim'de yalnızca <b>w</b> (tek kenar).</li>
+        <li>Prim'in her adımı bir <b>kesit</b> üzerinde en hafif kenarı seçer: ağaçtakiler ile dışarıdakiler arasında.</li>
+        <li>Başlangıç düğümü ağacın şeklini değiştirebilir, toplam ağırlığı değiştirmez.</li>
+      </ol></div>
+  </div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#059669">ağaçtaki düğüm / MST kenarı</span><span style="--c:#3b82f6">aday düğüm</span><span style="--c:#f59e0b">aday kenar (kesikli)</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>Prim(A): 7 düğümlü graf</h3></div>
+    <p>Etiketler her düğümün anahtarıdır: ağaca bağlanmanın şimdiki en ucuz maliyeti. Kesikli kenarlar her düğümün en iyi aday bağlantısıdır; daha ucuzu bulununca değişir.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Prim(G): aynı graf, başka başlangıç</h3></div>
+    <p>Ağaç bu kez G'den büyür. Eklenme sırası farklıdır ama sonuçtaki toplam ağırlık yine 39'dur.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex3">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Prim(A): Dijkstra grafı</h3></div>
+    <p>Dijkstra sayfasındaki grafın aynısı. Anahtar değerlerini orada gördüğünüz d değerleriyle karşılaştırın: Prim kenarın kendisine, Dijkstra toplam yola bakar.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Bir graf ve başlangıç düğümü seçin. Başlangıcı değiştirip ağacın şeklinin değişebildiğini ama toplam ağırlığın hep aynı kaldığını gözlemleyin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th>Algoritma</th><th>Fikir</th><th>Süre</th><th>Ne zaman?</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../kruskal/index.html">Kruskal</a></td><td>Kenarları sırala, döngü kurmayanı ekle</td><td>O(E log E)</td><td>Seyrek graflar; kenar listesi hazırsa</td></tr>
+        <tr><td><a href="../prim/index.html">Prim</a></td><td>Tek ağacı en ucuz kenarla büyüt</td><td>O(E log V) yığınla, O(V²) diziyle</td><td>Yoğun graflar (dizi sürümü)</td></tr>
+        <tr><td><a href="../sollin/index.html">Sollin (Borůvka)</a></td><td>Her bileşen en ucuz dış kenarını seçer</td><td>O(E log V)</td><td>Paralel ve dağıtık hesaplama</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="prim" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Prim Algoritması</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const M = G({ nodes: "A 0 0, B 2.4 0, C 4.8 0.4, D 0.6 2, E 2.8 2, F 1.4 3.7, G 4.2 3.7", edges: "A B 7, A D 5, B C 8, B D 9, B E 7, C E 5, D E 15, D F 6, E F 8, E G 9, F G 11" });
+  const D = G({ nodes: "A 0 1.6, B 1.8 0, C 1.8 3.2, D 3.8 0, E 3.8 3.2, F 5.6 1.6", edges: "A B 4, A C 2, B C 1, B D 5, C D 8, C E 10, D E 2, D F 6, E F 3" });
+  GR.example("ex1", { graph: M, algo: "prim", opts: { start: "A" } });
+  GR.example("ex2", { graph: M, algo: "prim", opts: { start: "G" } });
+  GR.example("ex3", { graph: D, algo: "prim", opts: { start: "A" } });
+  GR.hero(document.getElementById("hero"), { graph: M, algo: "prim", opts: { start: "A" } });
+  GR.lab(document.getElementById("lab"), { algo: "prim", start: true, kind: "pos", presets: [{ name: "7 düğümlü graf", graph: M, start: "A" }, { name: "6 düğümlü graf", graph: D, start: "A" }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "Prim'de bir düğümün anahtarı neyi gösterir?", opts: ["Başlangıca uzaklığını", "Ağaca bağlanan en ucuz kenarın ağırlığını", "Derecesini", "Bileşen numarasını"], a: 1, why: "Anahtar, düğümü şimdiki ağaca bağlayan tek kenarın en küçük ağırlığıdır." },
+    { q: "Prim ile Dijkstra arasındaki temel fark nedir?", opts: ["Kuyruk yapısı", "Güncellemede w yerine d[u] + w kullanılması", "Yönlü graf desteği", "Başlangıç düğümü"], a: 1, why: "Dijkstra toplam yol uzunluğunu, Prim yalnızca kenar ağırlığını karşılaştırır." },
+    { q: "Farklı başlangıç düğümleriyle Prim çalıştırılırsa ne değişmez?", opts: ["Eklenme sırası", "Ağacın toplam ağırlığı", "Anahtar değerleri", "Aday kenarlar"], a: 1, why: "Tüm MST'lerin toplam ağırlığı aynıdır." },
+    { q: "Yoğun bir grafta (E ≈ V²) Prim için en uygun gerçekleştirme hangisidir?", opts: ["İkili yığın", "Dizi (O(V²))", "Bağlı liste", "Hash tablosu"], a: 1, why: "E ≈ V² iken O(E log V) = O(V² log V), dizi sürümü O(V²) daha hızlıdır." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

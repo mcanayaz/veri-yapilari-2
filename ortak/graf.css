@@ -1,0 +1,107 @@
+/* Graf dersleri: ders.css'e ek stiller */
+
+/* ---------- Düğümler ---------- */
+.gboard .gn circle { fill: #fff; stroke: #94a3b8; stroke-width: 2.5; transition: fill .3s, stroke .3s, stroke-width .3s; }
+.gboard .gn text { font: 700 15px/1 "Segoe UI", system-ui, sans-serif; text-anchor: middle; fill: #1e293b; pointer-events: none; }
+.gboard .gn.queue circle { stroke: #3b82f6; fill: #eff6ff; }
+.gboard .gn.cur circle { stroke: #f59e0b; fill: #fff7e6; stroke-width: 4; }
+.gboard .gn.open circle { stroke: #f59e0b; fill: #fffbeb; stroke-dasharray: 4 3; }
+.gboard .gn.done circle { stroke: #059669; fill: #ecfdf5; }
+.gboard .gn.nb circle { stroke: #db2777; stroke-width: 4; }
+.gboard .gn.start circle { stroke: #7c3aed; fill: #f5f3ff; stroke-width: 4; }
+.gboard .gn.src circle { stroke: #2563eb; fill: #dbeafe; stroke-width: 4; }
+.gboard .gn.dst circle { stroke: #db2777; fill: #fce7f3; stroke-width: 4; }
+.gboard .gn.neg circle { stroke: #dc2626; fill: #fee2e2; stroke-width: 4; }
+.gboard .gn.colored circle { stroke: rgba(15, 23, 42, .55); }
+.gboard .gn.colored text { fill: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.gboard .gn.colored.cur circle, .gboard .gn.colored.nb circle { stroke: #0f172a; }
+.gboard .gb rect { fill: #1e293b; }
+.gboard .gb text { font: 700 11.5px/1 ui-monospace, "Cascadia Code", Consolas, monospace; text-anchor: middle; fill: #fff; }
+
+/* ---------- Kenarlar ---------- */
+.gboard .gline { fill: none; stroke: #c3cad9; stroke-width: 2.5; transition: stroke .3s, stroke-width .3s, opacity .3s; }
+.gboard .garr { fill: #aab4c8; transition: fill .3s; }
+.gboard .ge.try .gline { stroke: #f59e0b; stroke-width: 4.5; }
+.gboard .ge.try .garr { fill: #f59e0b; }
+.gboard .ge.tree .gline { stroke: var(--accent); stroke-width: 5; }
+.gboard .ge.tree .garr { fill: var(--accent); }
+.gboard .ge.mst .gline { stroke: #059669; stroke-width: 6; }
+.gboard .ge.cand .gline { stroke: #f59e0b; stroke-width: 4; stroke-dasharray: 8 5; }
+.gboard .ge.cand .garr { fill: #f59e0b; }
+.gboard .ge.reject .gline { stroke: #dc2626; stroke-dasharray: 3 5; opacity: .55; }
+.gboard .ge.back .gline { stroke: #db2777; stroke-width: 3.5; stroke-dasharray: 7 5; }
+.gboard .ge.back .garr { fill: #db2777; }
+.gboard .ge.fwd .gline { stroke: #0d9488; stroke-width: 3.5; stroke-dasharray: 7 5; }
+.gboard .ge.fwd .garr { fill: #0d9488; }
+.gboard .ge.cross .gline { stroke: #64748b; stroke-width: 3; stroke-dasharray: 2 4; }
+.gboard .ge.path .gline { stroke: #db2777; stroke-width: 6; }
+.gboard .ge.path .garr { fill: #db2777; }
+.gboard .ge.neg .gline { stroke: #dc2626; stroke-width: 6; }
+.gboard .ge.neg .garr { fill: #dc2626; }
+.gboard .gw rect { fill: #fff; stroke: #e2e8f0; }
+.gboard .gw text { font: 700 12.5px/1 ui-monospace, "Cascadia Code", Consolas, monospace; text-anchor: middle; fill: #475569; }
+.gboard .gw.neg text { fill: #dc2626; }
+.gboard .gw.try rect { stroke: #f59e0b; fill: #fff7e6; }
+.gboard .gw.tree rect, .gboard .gw.mst rect { stroke: currentColor; }
+.gboard .gw.mst text { fill: #047857; }
+.gboard .gw.reject { opacity: .5; }
+
+/* ---------- Yan panel ---------- */
+.gplayer .aux { margin-top: 10px; display: grid; gap: 8px; }
+.gplayer .aux[hidden] { display: none; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: .84rem; }
+.chips b { color: var(--text2); font-weight: 700; margin-right: 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+.chips span { padding: 3px 9px; border-radius: 8px; background: #eef2ff; color: #312e81; font-weight: 700; font-family: ui-monospace, Consolas, monospace; }
+.chips span.first { background: var(--accent); color: #fff; }
+.chips.soft span { background: #f1f5f9; color: #334155; font-weight: 600; }
+.chips.soft span.first { background: #e2e8f0; color: #0f172a; }
+.chips span.cdone { background: var(--c); color: #fff; }
+.chips i { color: var(--muted); font-size: .8rem; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.tw { overflow-x: auto; }
+.mt { font-size: .76rem; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+.gtab { border-collapse: collapse; font-family: ui-monospace, Consolas, monospace; font-size: .82rem; }
+.gtab th, .gtab td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; min-width: 32px; }
+.gtab th { background: #f1f5f9; color: var(--text2); font-weight: 700; }
+.gtab td { background: #fff; transition: background .3s; }
+.gtab td.hi { background: #fef3c7; font-weight: 700; }
+.gtab td.upd { background: #dcfce7; font-weight: 800; color: #065f46; }
+.gtab td.ref { background: #eef2ff; }
+.gtab td.src { background: #dbeafe; font-weight: 700; }
+.adjl { font-size: .84rem; display: grid; gap: 3px; }
+.adjl > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; }
+.adjl > div.hi { background: #fef3c7; }
+.adjl .arr { color: var(--muted); }
+.adjl .it { padding: 1px 7px; border-radius: 6px; background: #eef2ff; font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+.elist { display: flex; flex-wrap: wrap; gap: 5px; font-size: .8rem; }
+.elist .mt { width: 100%; }
+.elist span { padding: 3px 8px; border-radius: 7px; background: #f1f5f9; font-family: ui-monospace, Consolas, monospace; }
+.elist span.ok { background: #dcfce7; color: #065f46; }
+.elist span.no { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
+.elist span.skip { opacity: .45; }
+.elist span.now { outline: 2px solid #f59e0b; background: #fff7e6; }
+
+/* ---------- Sözde kod ---------- */
+.pseudo { background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 16px 18px; font: 13.5px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-x: auto; white-space: pre; }
+.pseudo .k { color: #c4b5fd; font-weight: 700; }
+.pseudo .c { color: #64748b; font-style: italic; }
+.pseudo .f { color: #7dd3fc; }
+
+/* ---------- Deneme alanı ---------- */
+.glab .sim-bar { margin-bottom: 14px; }
+.glab .opt { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--text2); }
+.glab select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+.hero-player .ctrl { display: none; }
+.hero-player .aux { display: none !important; }
+
+/* ---------- Konu gezinme (graf derslerinin altındaki önceki/sonraki) ---------- */
+.topic-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.topic-nav a { flex: 1; min-width: 220px; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); background: #fff; text-decoration: none; color: var(--text); }
+.topic-nav a small { display: block; color: var(--muted); font-size: .78rem; }
+.topic-nav a b { color: var(--accent); }
+.topic-nav a.next { text-align: right; }
+.topic-nav a:hover { border-color: var(--accent); }
+
+@media (max-width: 760px) {
+  .pseudo { font-size: 12px; }
+}

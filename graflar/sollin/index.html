@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sollin (Borůvka) Algoritması — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Sollin (Borůvka) minimum kapsayan ağaç algoritması: bileşenlerin en ucuz dış kenarları, turlar ve paralel hesaplama; animasyonlu örnekler.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#0891b2;--accent2:#059669">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">So</span>Sollin Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Sollin (Borůvka) Algoritması</h1>
+    <p class="sub">Her bileşen aynı anda en ucuz dış kenarını seçer</p>
+    <p>Sollin (Borůvka) algoritması MST algoritmalarının en eskisidir (1926). Başta her düğüm ayrı bir bileşendir. Her <b>turda</b>, her bileşen kendisinden dışarı çıkan en ucuz kenarı seçer ve seçilen tüm kenarlar <b>birlikte</b> eklenir. Her tur bileşen sayısını en az yarıya indirdiği için en fazla log₂ V tur sürer.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Minimum kapsayan ağaç ve Sollin</h2>
+  <div class="card mb">
+    <h3><span class="ic">✓</span>Minimum kapsayan ağaç (MST) nedir?</h3>
+    <p>Bağlı, ağırlıklı ve yönsüz bir grafta <b>tüm düğümleri</b> birbirine bağlayan, döngüsüz ve <b>toplam ağırlığı en küçük</b> kenar kümesidir. V düğüm için tam V − 1 kenar içerir. Şehirleri en az kabloyla bağlamak, elektrik şebekesi ve boru hattı tasarımı, kümeleme ve yaklaşık gezgin satıcı çözümleri MST kullanır.</p>
+    <ol class="rule-list">
+      <li><b>Kesit özelliği:</b> düğümleri herhangi iki gruba ayırırsanız, iki grup arasındaki en hafif kenar bir MST'de mutlaka bulunur. Kruskal, Prim ve Sollin'in doğruluğu bu özelliğe dayanır.</li>
+      <li><b>Döngü özelliği:</b> bir döngüdeki en ağır kenar (tekse) hiçbir MST'de bulunmaz.</li>
+      <li>Kenar ağırlıkları farklıysa MST <b>tektir</b>; eşit ağırlıklar varsa farklı ağaçlar çıkabilir, ama toplam ağırlık hep aynıdır.</li>
+    </ol>
+  </div>
+  <div class="grid2 mb">
+    <div class="pseudo"><span class="f">SOLLIN</span>(G):
+  T ← ∅;  her düğüm kendi bileşeni
+  <span class="k">while</span> bileşen sayısı &gt; 1:
+    <span class="k">for</span> her bileşen C:
+      en_ucuz[C] ← C'den dışarı çıkan
+                   en hafif kenar
+    <span class="k">for</span> her C:
+      <span class="k">if</span> en_ucuz[C] iki ayrı bileşeni bağlıyorsa:
+        T ← T ∪ {en_ucuz[C]};  birleştir
+  <span class="k">return</span> T</div>
+    <div class="card"><h3><span class="ic">✓</span>Dikkat edilmesi gerekenler</h3>
+      <ol class="rule-list">
+        <li>Her bileşenin seçimi bir kesit üzerindeki en hafif kenardır; kesit özelliği bu kenarın MST'de olduğunu garanti eder.</li>
+        <li>İki bileşen aynı kenarı seçebilir; kenar yalnızca bir kez eklenir.</li>
+        <li><b>Eşit ağırlıklar</b> tutarlı bir kuralla (ör. kenar adına göre) ayrılmalıdır; yoksa aynı turda bir döngü oluşabilir.</li>
+        <li>Bileşenlerin seçimleri birbirinden bağımsızdır: <b>paralel</b> ve <b>dağıtık</b> MST algoritmalarının temelidir.</li>
+      </ol></div>
+  </div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#059669">MST kenarı</span><span style="--c:#f59e0b">denenen / aday kenar</span><span style="--c:#dc2626">reddedilen kenar</span><span style="--c:#ef4444">düğüm renkleri: bileşenler</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>7 düğümlü graf: iki turda MST</h3></div>
+    <p>1. turda her düğüm en ucuz kenarını seçer (ör. A → A–D, C → C–E). Seçilenler eklenince 7 bileşen 2'ye iner; 2. turda bunlar birleşir.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>6 düğümlü graf</h3></div>
+    <p>Dijkstra sayfasındaki graf. Bazı kenarları iki bileşen birden seçer; bu kenarlar yalnızca bir kez eklenir.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Rastgele graflarla Sollin'in kaç turda bittiğini izleyin; tur sayısının hep log₂ V'yi aşmadığını gözlemleyin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th>Algoritma</th><th>Fikir</th><th>Süre</th><th>Ne zaman?</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../kruskal/index.html">Kruskal</a></td><td>Kenarları sırala, döngü kurmayanı ekle</td><td>O(E log E)</td><td>Seyrek graflar; kenar listesi hazırsa</td></tr>
+        <tr><td><a href="../prim/index.html">Prim</a></td><td>Tek ağacı en ucuz kenarla büyüt</td><td>O(E log V) yığınla, O(V²) diziyle</td><td>Yoğun graflar (dizi sürümü)</td></tr>
+        <tr><td><a href="../sollin/index.html">Sollin (Borůvka)</a></td><td>Her bileşen en ucuz dış kenarını seçer</td><td>O(E log V)</td><td>Paralel ve dağıtık hesaplama</td></tr>
+      </tbody>
+    </table>
+  </div>  <div class="callout">Her tur O(E) sürer ve en fazla log₂ V tur vardır: toplam O(E log V). Modern paralel MST algoritmaları ve büyük ölçekli graf sistemleri genellikle Borůvka turlarıyla başlar.</div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="sollin" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Sollin (Borůvka) Algoritması</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const M = G({ nodes: "A 0 0, B 2.4 0, C 4.8 0.4, D 0.6 2, E 2.8 2, F 1.4 3.7, G 4.2 3.7", edges: "A B 7, A D 5, B C 8, B D 9, B E 7, C E 5, D E 15, D F 6, E F 8, E G 9, F G 11" });
+  const D = G({ nodes: "A 0 1.6, B 1.8 0, C 1.8 3.2, D 3.8 0, E 3.8 3.2, F 5.6 1.6", edges: "A B 4, A C 2, B C 1, B D 5, C D 8, C E 10, D E 2, D F 6, E F 3" });
+  GR.example("ex1", { graph: M, algo: "sollin" });
+  GR.example("ex2", { graph: D, algo: "sollin" });
+  GR.hero(document.getElementById("hero"), { graph: M, algo: "sollin" });
+  GR.lab(document.getElementById("lab"), { algo: "sollin", kind: "pos", presets: [{ name: "7 düğümlü graf", graph: M }, { name: "6 düğümlü graf", graph: D }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "Sollin'in her turunda bileşen sayısı en az ne kadar azalır?", opts: ["1 azalır", "Yarıya iner", "Üçte birine iner", "Değişmeyebilir"], a: 1, why: "Her bileşen en az bir başka bileşenle birleşir; böylece bileşen sayısı en az yarıya iner." },
+    { q: "16 düğümlü bağlı bir grafta Sollin en fazla kaç tur sürer?", opts: ["2", "4", "8", "15"], a: 1, why: "Her tur bileşenleri en az yarıya indirir: 16 → 8 → 4 → 2 → 1, yani log₂ 16 = 4 tur." },
+    { q: "Eşit ağırlıklı kenarlarda tutarlı bir seçim kuralı neden gerekir?", opts: ["Hız için", "Aynı turda döngü oluşmaması için", "Bellek için", "Gerekmez"], a: 1, why: "Farklı bileşenler eşit kenarlardan tutarsız seçim yaparsa birlikte eklenen kenarlar döngü kurabilir." },
+    { q: "Sollin'i diğer MST algoritmalarından ayıran özellik nedir?", opts: ["Negatif ağırlık desteği", "Bileşenlerin bağımsız, paralel seçim yapması", "Yönlü graflarda çalışması", "Sıralama gerektirmesi"], a: 1, why: "Her bileşen yalnızca kendi dış kenarlarına bakar; işler kolayca paralelleştirilir." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

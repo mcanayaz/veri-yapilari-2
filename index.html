@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Veri Yapıları 2 dersinin tüm etkileşimli web uygulamaları tek sayfada.">
+<title>Veri Yapıları 2 — Ders Notları</title>
+<style>
+  :root {
+    --bg: #f5f7fc; --card: #fff; --soft: #eef2fb; --line: #d5ddef;
+    --text: #1e2440; --text2: #3a4364; --muted: #64708f;
+    --indigo: #4f46e5; --violet: #7c3aed; --teal: #0d9488; --green: #059669;
+    --amber: #d97706; --red: #dc2626; --pink: #db2777; --sky: #0284c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh; }
+  .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(79,70,229,.12), transparent 40%),
+      radial-gradient(circle at 92% 20%, rgba(219,39,119,.09), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(13,148,136,.09), transparent 45%),
+      linear-gradient(rgba(40,60,120,.045) 1px, transparent 1px) 0 0/36px 36px,
+      linear-gradient(90deg, rgba(40,60,120,.045) 1px, transparent 1px) 0 0/36px 36px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header { padding: 60px 0 26px; display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end; }
+  .eyebrow { color: var(--indigo); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .82rem; }
+  h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); line-height: 1.1; margin: 8px 0 12px;
+       background: linear-gradient(135deg, var(--indigo), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--text2); max-width: 640px; font-size: 1.05rem; }
+  .author { position: relative; display: flex; align-items: center; gap: 16px; margin-top: 22px; max-width: 680px;
+            padding: 16px 20px; border-radius: 18px; background: rgba(255,255,255,.78); backdrop-filter: blur(10px);
+            border: 1px solid transparent;
+            background-image: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)), linear-gradient(135deg, var(--indigo), var(--pink), var(--teal));
+            background-origin: border-box; background-clip: padding-box, border-box;
+            box-shadow: 0 12px 32px rgba(79,70,229,.12); }
+  .monogram { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+              font: 800 1.15rem/1 Georgia, "Times New Roman", serif; letter-spacing: .04em; color: #fff;
+              background: linear-gradient(135deg, var(--indigo), var(--violet) 55%, var(--pink));
+              box-shadow: 0 0 0 4px rgba(124,58,237,.14), 0 8px 18px rgba(79,70,229,.3); }
+  .author-name { font: 700 1.08rem/1.3 Georgia, "Times New Roman", serif; color: var(--text); letter-spacing: .01em; }
+  .author-note { color: var(--text2); font-size: .93rem; margin-top: 2px; }
+  .author-note b { color: var(--indigo); }
+  .ai-badge { position: absolute; top: -11px; right: 18px; display: inline-flex; align-items: center; gap: 5px;
+              font-size: .72rem; font-weight: 700; letter-spacing: .03em; padding: 4px 11px; border-radius: 999px; color: #fff;
+              background: linear-gradient(135deg, var(--violet), var(--pink)); box-shadow: 0 6px 14px rgba(219,39,119,.25); }
+  .counts { display: flex; gap: 10px; }
+  .counts div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; text-align: center; min-width: 92px; box-shadow: 0 6px 20px rgba(30,36,64,.05); }
+  .counts b { display: block; font-size: 1.6rem; color: var(--indigo); line-height: 1.2; }
+  .counts small { color: var(--muted); font-size: .78rem; }
+
+  .toolbar { position: sticky; top: 0; z-index: 10; padding: 14px 0; background: linear-gradient(var(--bg) 70%, transparent); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search { flex: 1 1 280px; position: relative; }
+  .search input { width: 100%; padding: 12px 16px 12px 42px; border: 1px solid var(--line); border-radius: 14px; font: inherit; background: var(--card); color: var(--text); box-shadow: 0 6px 20px rgba(30,36,64,.05); }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search kbd { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: 600 .75rem Consolas, monospace; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; background: var(--soft); }
+  input:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid rgba(79,70,229,.45); outline-offset: 2px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font: inherit; font-size: .86rem; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text2); cursor: pointer; transition: all .2s; }
+  .chip:hover { border-color: var(--indigo); }
+  .chip[aria-pressed="true"] { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+  .group { margin: 22px 0 8px; }
+  .group h2 { font-size: 1.15rem; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--text2); }
+  .group h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .group h2 .gdot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+
+  .app { --c: var(--indigo); position: relative; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit;
+         background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 16px; overflow: hidden;
+         box-shadow: 0 8px 26px rgba(30,36,64,.06); transition: transform .2s, box-shadow .25s, border-color .25s; }
+  .app::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); opacity: .85; }
+  .app:hover { transform: translateY(-4px); border-color: var(--c); box-shadow: 0 16px 36px rgba(30,36,64,.12); }
+  .app-top { display: flex; align-items: center; gap: 12px; }
+  .ico { width: 52px; height: 52px; border-radius: 14px; flex: none; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 12%, white); color: var(--c); }
+  .no { font: 700 .75rem Consolas, monospace; color: var(--muted); }
+  .app h3 { font-size: 1.06rem; line-height: 1.3; }
+  .app p { color: var(--text2); font-size: .9rem; flex: 1; }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag { font-size: .72rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+  .open { font-size: .85rem; font-weight: 700; color: var(--c); white-space: nowrap; }
+  .app:hover .open span { transform: translateX(3px); }
+  .open span { display: inline-block; transition: transform .2s; }
+  .badge { position: absolute; top: 14px; right: 14px; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; background: var(--pink); color: #fff; }
+
+  .empty { display: none; text-align: center; padding: 50px 0; color: var(--muted); }
+  footer { margin-top: 40px; padding: 22px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    header { grid-template-columns: 1fr; padding-top: 36px; }
+    .search kbd { display: none; }
+    .author { align-items: flex-start; padding: 18px 16px 14px; gap: 12px; }
+    .monogram { width: 46px; height: 46px; font-size: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .app, .open span { transition: none; } }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Veri Yapıları 2 · Ders Portalı</p>
+      <h1>Ders notları</h1>
+      <p class="lead">Çok yollu ve dengeli arama ağaçları (2-3-4, B, B+, kırmızı-siyah) ile graf yapısı ve temel graf algoritmaları: BFS, DFS, renklendirme, en kısa yollar (Dijkstra, Bellman-Ford, Floyd-Warshall, Johnson) ve minimum kapsayan ağaçlar (Kruskal, Prim, Sollin). Her konu adım adım animasyonlu örneklerle anlatılır; sonunda kendi verinizle deneyebileceğiniz bir alan ve kısa bir quiz bulunur.</p>
+      <aside class="author" aria-label="Ders notları hakkında">
+        <div class="monogram" aria-hidden="true">MC</div>
+        <div class="author-text">
+          <p class="author-name">Doç. Dr. Murat Canayaz</p>
+          <p class="author-note">Bu sayfalar, Doç. Dr. Murat Canayaz'ın <b>Veri Yapıları 2</b> dersi için yapay zekâ ile hazırladığı ders notlarıdır.</p>
+        </div>
+        <span class="ai-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Yapay zekâ ile hazırlandı</span>
+      </aside>
+    </div>
+    <div class="counts">
+      <div><b id="cApps">0</b><small>uygulama</small></div>
+      <div><b id="cGroups">0</b><small>konu başlığı</small></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Konu ara: B+, bölme, kırmızı…" aria-label="Uygulamalarda ara" autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="Konu filtresi"></div>
+  </div>
+
+  <main id="list"></main>
+  <p class="empty" id="empty">Aramanızla eşleşen uygulama bulunamadı.</p>
+
+  <footer>
+    <span>Veri Yapıları 2 · Etkileşimli ders materyalleri</span>
+    <span>Kısayol: <b>/</b> ile aramaya odaklan</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* Her konu için en iyi/güncel sürüm seçildi. Klasör adları değişirse yalnızca href güncellenmelidir. */
+const ICONS = {
+  t234: '<rect x="7" y="3" width="10" height="5" rx="1.5"/><path d="M12 3v5"/><rect x="2" y="15" width="5" height="5" rx="1.5"/><rect x="9.5" y="15" width="5" height="5" rx="1.5"/><rect x="17" y="15" width="5" height="5" rx="1.5"/><path d="M9 8 5 15M12 8v7M15 8l4 7"/>',
+  btree: '<rect x="4" y="2.5" width="16" height="5" rx="1.5"/><path d="M9.3 2.5v5M14.7 2.5v5"/><rect x="1.5" y="15.5" width="6" height="5" rx="1.5"/><rect x="9" y="15.5" width="6" height="5" rx="1.5"/><rect x="16.5" y="15.5" width="6" height="5" rx="1.5"/><path d="M6 7.5 4.5 15.5M12 7.5v8M18 7.5l1.5 8"/>',
+  bplus: '<rect x="7" y="2.5" width="10" height="5" rx="1.5"/><rect x="1.5" y="15.5" width="6" height="5" rx="1.5"/><rect x="9" y="15.5" width="6" height="5" rx="1.5"/><rect x="16.5" y="15.5" width="6" height="5" rx="1.5"/><path d="M9.5 7.5 4.5 15.5M12 7.5v8M14.5 7.5l5 8"/><path d="M7.5 18H9M15 18h1.5" stroke-dasharray="1.2 1.2"/>',
+  rb: '<circle cx="12" cy="5" r="2.8"/><circle cx="6" cy="13" r="2.6" fill="currentColor" fill-opacity=".25"/><circle cx="18" cy="13" r="2.6"/><circle cx="3.5" cy="20" r="1.7"/><circle cx="8.5" cy="20" r="1.7"/><path d="M10.2 7.2 7.6 10.8M13.8 7.2l2.6 3.6M5 15.4 4 18.4M7 15.4l1 3"/>',
+  graph: '<circle cx="5" cy="6" r="2.3"/><circle cx="19" cy="5" r="2.3"/><circle cx="12" cy="13" r="2.3"/><circle cx="5" cy="19" r="2.3"/><circle cx="19" cy="19" r="2.3"/><path d="M7 7.3 10.2 11.4M17.2 6.4 13.7 11.4M6.8 17.6l3.5-3M14 14.6l3.4 3M7.3 19h9.4"/>',
+  bfs: '<circle cx="12" cy="4" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="3.5" cy="20" r="1.6"/><circle cx="9" cy="20" r="1.6"/><circle cx="15" cy="20" r="1.6"/><circle cx="20.5" cy="20" r="1.6"/><path d="M10.6 5.6 7.4 10.4M13.4 5.6l3.2 4.8M5.3 13.8 4.2 18.5M6.8 13.8l1.6 4.6M17.2 13.8l-1.5 4.6M18.7 13.8l1.2 4.7"/><path d="M2 12h1.5M20.5 12H22" stroke-dasharray="1 1.4"/>',
+  dfs: '<circle cx="12" cy="3.8" r="2"/><circle cx="6" cy="11" r="2"/><circle cx="3.5" cy="19.5" r="2"/><circle cx="9" cy="19.5" r="2"/><circle cx="18" cy="11" r="2"/><path d="M10.6 5.4 7.3 9.4M5.3 12.9 4.1 17.6M7 12.8l1.3 4.8M13.4 5.4l3.2 3.9"/><path d="M15 8 11 18" stroke-dasharray="1.3 1.3"/>',
+  color: '<circle cx="12" cy="4.5" r="2.6" fill="currentColor" fill-opacity=".35"/><circle cx="4.5" cy="12" r="2.6"/><circle cx="19.5" cy="12" r="2.6"/><circle cx="12" cy="19.5" r="2.6" fill="currentColor" fill-opacity=".35"/><path d="M10.2 6.4 6.4 10.2M13.8 6.4l3.8 3.8M6.4 13.8l3.8 3.8M17.6 13.8l-3.8 3.8M7.1 12h9.8"/>',
+  path: '<circle cx="4" cy="12" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="20" cy="12" r="2.2"/><path d="M5.8 10.6 10.3 6.4M13.7 6.4l4.6 4.2" stroke-width="2.8"/><path d="M5.8 13.4l4.5 4.2M13.7 17.6l4.6-4.2" stroke-dasharray="1.4 1.6"/>',
+  neg: '<circle cx="4" cy="12" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="20" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M5.8 10.6 10.3 6.4M13.7 6.4l4.6 4.2M18.2 13.4l-4.5 4.2M10.3 17.6 5.8 13.4"/><path d="M9.5 12h5"/>',
+  matrix: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><path d="M5.2 6h1.6M11.2 12h1.6M17.2 18h1.6" stroke-width="2.4"/>',
+  mst: '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5 10.5 10.5M13.5 13.5l4 4M6.5 17.5l4-4" stroke-width="2.6"/><path d="M7 5h10M19 7v10M7 19h10" stroke-dasharray="1.3 1.6"/>',
+};
+
+const GROUPS = [
+  { id: "cok", name: "Çok yollu arama ağaçları", color: "#4f46e5" },
+  { id: "disk", name: "Disk tabanlı indeksler", color: "#0d9488" },
+  { id: "ikili", name: "Dengeli ikili ağaçlar", color: "#dc2626" },
+  { id: "graf", name: "Graflar", color: "#0284c7" },
+];
+
+const APPS = [
+  { g: "cok", icon: "t234", href: "2-3-4-agaci/index.html", title: "2-3-4 Ağaçları",
+    desc: "2-, 3- ve 4-düğümler. Taşan düğümü bölerek ekleme (aşağıdan yukarı ve yukarıdan aşağı), ödünç alma ve birleştirmeyle silme. 9 örnek ve simülatör.", tags: ["bölme", "birleştirme", "simülatör"] },
+  { g: "disk", icon: "btree", href: "b-agaci/index.html", title: "B Ağaçları",
+    desc: "m. dereceden B ağacı ve disk erişimi. Harflerle 5. dereceden ekleme, iç düğümden silme, ödünç alma ve zincirleme birleştirme. Derece seçilebilen simülatör.", tags: ["derece m", "disk", "simülatör"] },
+  { g: "disk", icon: "bplus", href: "b-arti-agaci/index.html", title: "B+ Ağaçları",
+    desc: "Veriler yalnızca yapraklarda, yapraklar bağlı listeyle zincirli. Yaprak ve iç düğüm bölünmesi farkı, aralık sorgusu ve ayırıcı güncellemeli silme.", tags: ["aralık sorgusu", "veritabanı", "simülatör"] },
+  { g: "ikili", icon: "rb", href: "kirmizi-siyah-agac/index.html", title: "Kırmızı-Siyah Ağaçlar",
+    desc: "Beş renk kuralı, 2-3-4 ağacı eşdeğerliği, eklemenin 3 durumu ve çift siyahın 4 durumu. 11 örnek ve eşdeğer 2-3-4 görünümlü simülatör.", tags: ["renk", "döndürme", "simülatör"] },
+  { g: "graf", icon: "graph", href: "graflar/graf-yapisi/index.html", title: "Graf Yapısı ve Gösterimi",
+    desc: "Düğüm, kenar, derece, yönlü/ağırlıklı graflar. Komşuluk matrisi, komşuluk listesi ve kenar listesi; bellek ve işlem karşılaştırması.", tags: ["matris", "liste", "temel kavramlar"] },
+  { g: "graf", icon: "bfs", href: "graflar/bfs/index.html", title: "BFS: Genişlik Öncelikli Arama",
+    desc: "Kuyrukla katman katman gezinme, seviyeler, BFS ağacı ve ağırlıksız grafta en kısa yol. Animasyonlu örnekler ve deneme alanı.", tags: ["kuyruk", "seviye", "en kısa yol"] },
+  { g: "graf", icon: "dfs", href: "graflar/dfs/index.html", title: "DFS: Derinlik Öncelikli Arama",
+    desc: "Yığınla derine inme, geri izleme, keşif/bitiş zamanları, ağaç-geri-ileri-çapraz kenarlar ve topolojik sıralama.", tags: ["yığın", "zaman damgası", "topolojik"] },
+  { g: "graf", icon: "color", href: "graflar/graf-renklendirme/index.html", title: "Graf Renklendirme",
+    desc: "Kromatik sayı, açgözlü renklendirme ve sıranın etkisi, Welsh–Powell. Sınav takvimi ve harita boyama örnekleri.", tags: ["kromatik sayı", "açgözlü", "Welsh–Powell"] },
+  { g: "graf", icon: "path", href: "graflar/dijkstra/index.html", title: "Dijkstra Algoritması",
+    desc: "Negatif olmayan ağırlıklarda tek kaynaktan en kısa yollar. Öncelik kuyruğu, gevşetme, en kısa yollar ağacı ve negatif kenar tuzağı.", tags: ["öncelik kuyruğu", "gevşetme", "tek kaynak"] },
+  { g: "graf", icon: "neg", href: "graflar/bellman-ford/index.html", title: "Bellman-Ford Algoritması",
+    desc: "Negatif kenarlı graflarda V−1 tur gevşetme, erken durma ve negatif döngü tespiti. Dijkstra ile karşılaştırma.", tags: ["negatif kenar", "negatif döngü", "tek kaynak"] },
+  { g: "graf", icon: "matrix", href: "graflar/floyd-warshall/index.html", title: "Floyd-Warshall Algoritması",
+    desc: "Tüm çiftler arası en kısa yollar: ara düğüm k ile adım adım güncellenen mesafe matrisi, köşegende negatif döngü.", tags: ["dinamik programlama", "matris", "tüm çiftler"] },
+  { g: "graf", icon: "neg", href: "graflar/johnson/index.html", title: "Johnson Algoritması",
+    desc: "Yeni q düğümü, Bellman-Ford ile h potansiyelleri, kenarları yeniden ağırlıklandırma ve her kaynaktan Dijkstra.", tags: ["yeniden ağırlıklandırma", "seyrek graf", "tüm çiftler"] },
+  { g: "graf", icon: "mst", href: "graflar/kruskal/index.html", title: "Kruskal Algoritması",
+    desc: "Kenarları sıralayıp döngü oluşturmayanları ekleyerek minimum kapsayan ağaç. Birleşim-bul (union-find) yapısı.", tags: ["MST", "union-find", "açgözlü"] },
+  { g: "graf", icon: "mst", href: "graflar/prim/index.html", title: "Prim Algoritması",
+    desc: "Tek düğümden büyüyen ağaç: kesitteki en ucuz kenarı seç. Öncelik kuyruğu, başlangıç düğümünün etkisi, Kruskal ile karşılaştırma.", tags: ["MST", "kesit", "öncelik kuyruğu"] },
+  { g: "graf", icon: "mst", href: "graflar/sollin/index.html", title: "Sollin (Borůvka) Algoritması",
+    desc: "Her bileşen aynı anda en ucuz dış kenarını seçer; turlarda bileşen sayısı en az yarıya iner. Paralel MST'nin temeli.", tags: ["MST", "bileşen", "paralel"] },
+];
+
+const list = document.getElementById("list");
+const q = document.getElementById("q");
+const chips = document.getElementById("chips");
+let active = "all";
+
+const norm = s => s.toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
+
+function render() {
+  list.innerHTML = "";
+  let n = 1;
+  for (const g of GROUPS) {
+    const apps = APPS.filter(a => a.g === g.id);
+    if (!apps.length) continue;
+    const sec = document.createElement("section");
+    sec.className = "group";
+    sec.dataset.g = g.id;
+    sec.style.setProperty("--c", g.color);
+    sec.innerHTML = `<h2><span class="gdot"></span>${g.name}</h2><div class="grid"></div>`;
+    const grid = sec.querySelector(".grid");
+    for (const a of apps) {
+      const el = document.createElement("a");
+      el.className = "app";
+      el.href = a.href;
+      el.style.setProperty("--c", g.color);
+      el.dataset.text = norm([a.title, a.desc, g.name, ...a.tags].join(" "));
+      el.innerHTML = `
+        ${a.badge ? `<span class="badge">${a.badge}</span>` : ""}
+        <div class="app-top">
+          <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[a.icon]}</svg></div>
+          <div><div class="no">${String(n++).padStart(2, "0")}</div><h3>${a.title}</h3></div>
+        </div>
+        <p>${a.desc}</p>
+        <div class="meta"><div class="tags">${a.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div><span class="open">Aç <span>→</span></span></div>`;
+      grid.append(el);
+    }
+    list.append(sec);
+  }
+  document.getElementById("cApps").textContent = APPS.length;
+  document.getElementById("cGroups").textContent = GROUPS.length;
+}
+
+function renderChips() {
+  const all = [{ id: "all", name: "Tümü" }, ...GROUPS];
+  chips.innerHTML = all.map(g => `<button class="chip" data-g="${g.id}" aria-pressed="${g.id === active}">${g.name}</button>`).join("");
+}
+
+function filter() {
+  const terms = norm(q.value.trim()).split(/\s+/).filter(Boolean);
+  let shown = 0;
+  list.querySelectorAll(".group").forEach(sec => {
+    let any = false;
+    sec.querySelectorAll(".app").forEach(a => {
+      const ok = (active === "all" || sec.dataset.g === active) && terms.every(t => a.dataset.text.includes(t));
+      a.hidden = !ok;
+      if (ok) { any = true; shown++; }
+    });
+    sec.hidden = !any;
+  });
+  document.getElementById("empty").style.display = shown ? "none" : "block";
+}
+
+chips.addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  active = b.dataset.g;
+  renderChips();
+  filter();
+});
+q.addEventListener("input", filter);
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  if (e.key === "Escape" && document.activeElement === q) { q.value = ""; filter(); }
+});
+
+render();
+renderChips();
+filter();
+</script>
+</body>
+</html>

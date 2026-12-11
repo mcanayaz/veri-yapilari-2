@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kruskal Algoritması — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Kruskal minimum kapsayan ağaç algoritması: kenarları sıralama, birleşim-bulma (union-find) ile döngü kontrolü; animasyonlu örnekler.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#059669;--accent2:#0284c7">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">Kr</span>Kruskal Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Kruskal Algoritması</h1>
+    <p class="sub">En hafif kenardan başla, döngü kurmayan her kenarı ekle</p>
+    <p>Kruskal tüm kenarları ağırlığına göre sıralar ve en hafiften başlayarak birer birer dener. Kenar iki <b>farklı bileşeni</b> birleştiriyorsa eklenir, aynı bileşenin içinde kalıyorsa (döngü kuracaksa) atlanır. Bileşenleri izlemek için <b>birleşim-bulma (union-find)</b> yapısı kullanılır.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Minimum kapsayan ağaç ve Kruskal</h2>
+  <div class="card mb">
+    <h3><span class="ic">✓</span>Minimum kapsayan ağaç (MST) nedir?</h3>
+    <p>Bağlı, ağırlıklı ve yönsüz bir grafta <b>tüm düğümleri</b> birbirine bağlayan, döngüsüz ve <b>toplam ağırlığı en küçük</b> kenar kümesidir. V düğüm için tam V − 1 kenar içerir. Şehirleri en az kabloyla bağlamak, elektrik şebekesi ve boru hattı tasarımı, kümeleme ve yaklaşık gezgin satıcı çözümleri MST kullanır.</p>
+    <ol class="rule-list">
+      <li><b>Kesit özelliği:</b> düğümleri herhangi iki gruba ayırırsanız, iki grup arasındaki en hafif kenar bir MST'de mutlaka bulunur. Kruskal, Prim ve Sollin'in doğruluğu bu özelliğe dayanır.</li>
+      <li><b>Döngü özelliği:</b> bir döngüdeki en ağır kenar (tekse) hiçbir MST'de bulunmaz.</li>
+      <li>Kenar ağırlıkları farklıysa MST <b>tektir</b>; eşit ağırlıklar varsa farklı ağaçlar çıkabilir, ama toplam ağırlık hep aynıdır.</li>
+    </ol>
+  </div>
+  <div class="grid2 mb">
+    <div class="pseudo"><span class="f">KRUSKAL</span>(G):
+  T ← ∅
+  <span class="k">her</span> v için: <span class="f">KÜME_YAP</span>(v)
+  kenarları ağırlığa göre sırala
+  <span class="k">for</span> sıradaki her (u, v, w):
+    <span class="k">if</span> <span class="f">BUL</span>(u) ≠ <span class="f">BUL</span>(v):        <span class="c">// farklı bileşen</span>
+      T ← T ∪ {(u, v)}
+      <span class="f">BİRLEŞTİR</span>(u, v)
+    <span class="c">// aynı bileşen: döngü kurar, atla</span>
+  <span class="k">return</span> T</div>
+    <div class="card"><h3><span class="ic">✓</span>Birleşim-bulma (union-find)</h3>
+      <ol class="rule-list">
+        <li><b>BUL(x):</b> x'in bileşeninin temsilcisini döndürür. İki düğümün temsilcisi aynıysa aynı bileşendedirler.</li>
+        <li><b>BİRLEŞTİR(x, y):</b> iki bileşeni tek bileşende toplar.</li>
+        <li><b>Yol sıkıştırma</b> ve <b>boyuta göre birleştirme</b> ile her işlem pratikte sabit süredir (α(n), ters Ackermann).</li>
+        <li>Animasyonda aynı renkli düğümler aynı bileşendedir.</li>
+      </ol></div>
+  </div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#059669">MST kenarı</span><span style="--c:#f59e0b">denenen / aday kenar</span><span style="--c:#dc2626">reddedilen kenar</span><span style="--c:#ef4444">düğüm renkleri: bileşenler</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>7 düğümlü graf</h3></div>
+    <p>Kenarlar 5, 5, 6, 7, 7, 8… sırasıyla denenir. B–C (8) ve E–F (8) gibi kenarlar zaten bağlı düğümleri birleştireceği için reddedilir. Altta sıralı kenar listesi ve bileşenler görünür.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>MST, en kısa yollar ağacı değildir</h3></div>
+    <p>Dijkstra(A) bu grafta her düğüme A'dan en kısa yolu arar ve A–B, A–C, A–D kenarlarını seçer (toplam 13). Kruskal ise toplam ağırlığı en aza indirir: B–C, A–B, C–D ile toplam yalnızca 8.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Bir graf seçin ya da rastgele üretin, ağırlıkları karıştırın ve hangi kenarların reddedildiğini izleyin. Prim ve Sollin sayfalarında aynı grafların aynı toplam ağırlığı verdiğini doğrulayabilirsiniz.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th>Algoritma</th><th>Fikir</th><th>Süre</th><th>Ne zaman?</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../kruskal/index.html">Kruskal</a></td><td>Kenarları sırala, döngü kurmayanı ekle</td><td>O(E log E)</td><td>Seyrek graflar; kenar listesi hazırsa</td></tr>
+        <tr><td><a href="../prim/index.html">Prim</a></td><td>Tek ağacı en ucuz kenarla büyüt</td><td>O(E log V) yığınla, O(V²) diziyle</td><td>Yoğun graflar (dizi sürümü)</td></tr>
+        <tr><td><a href="../sollin/index.html">Sollin (Borůvka)</a></td><td>Her bileşen en ucuz dış kenarını seçer</td><td>O(E log V)</td><td>Paralel ve dağıtık hesaplama</td></tr>
+      </tbody>
+    </table>
+  </div>  <div class="callout">Kruskal'ın süresine sıralama baskındır: O(E log E) = O(E log V). Birleşim-bulma işlemleri toplamda neredeyse doğrusaldır.</div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="kruskal" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Kruskal Algoritması</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const M = G({ nodes: "A 0 0, B 2.4 0, C 4.8 0.4, D 0.6 2, E 2.8 2, F 1.4 3.7, G 4.2 3.7", edges: "A B 7, A D 5, B C 8, B D 9, B E 7, C E 5, D E 15, D F 6, E F 8, E G 9, F G 11" });
+  const D = G({ nodes: "A 0 1.6, B 1.8 0, C 1.8 3.2, D 3.8 0, E 3.8 3.2, F 5.6 1.6", edges: "A B 4, A C 2, B C 1, B D 5, C D 8, C E 10, D E 2, D F 6, E F 3" });
+  GR.example("ex1", { graph: M, algo: "kruskal" });
+  const Q = G({ nodes: "A 0 1.3, B 2 0, C 2 2.6, D 4 1.3", edges: "A B 3, A C 4, B C 2, B D 4, C D 3, A D 6" });
+  GR.example("ex2", { graph: Q, algo: "kruskal" });
+  GR.hero(document.getElementById("hero"), { graph: M, algo: "kruskal" });
+  GR.lab(document.getElementById("lab"), { algo: "kruskal", kind: "pos", presets: [{ name: "7 düğümlü graf", graph: M }, { name: "6 düğümlü graf", graph: D }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "Kruskal bir kenarı ne zaman reddeder?", opts: ["Ağırlığı büyükse", "İki ucu aynı bileşendeyse", "Uçlarından biri yapraksa", "Hiçbir zaman"], a: 1, why: "Aynı bileşendeki iki düğümü bağlamak döngü oluşturur." },
+    { q: "10 düğümlü bağlı bir grafın MST'sinde kaç kenar vardır?", opts: ["9", "10", "11", "45"], a: 0, why: "Kapsayan ağaç V − 1 kenar içerir." },
+    { q: "Kruskal'da bileşenleri izlemek için hangi yapı kullanılır?", opts: ["Kuyruk", "Yığın", "Birleşim-bulma", "Hash tablosu"], a: 2, why: "BUL ve BİRLEŞTİR işlemleri neredeyse sabit sürede çalışır." },
+    { q: "Kruskal'ın süresine hangi adım baskındır?", opts: ["Kenarları sıralamak", "Düğümleri saymak", "Çıktıyı yazmak", "BFS"], a: 0, why: "Sıralama O(E log E); birleşim-bulma işlemleri toplamda neredeyse O(E)." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

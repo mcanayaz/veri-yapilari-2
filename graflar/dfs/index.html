@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derinlik Öncelikli Arama (DFS) — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Derinlik öncelikli arama (DFS): yığın/özyineleme, keşif ve bitiş zamanları, kenar sınıflandırma, döngü bulma ve topolojik sıralama.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#7c3aed;--accent2:#db2777">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">DFS</span>DFS Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Derinlik Öncelikli Arama (DFS)</h1>
+    <p class="sub">Bir yolda gidebildiğin kadar git, çıkmaza girince geri dön</p>
+    <p>DFS bir labirentte elini duvardan ayırmadan yürümek gibidir: her adımda henüz gidilmemiş bir komşuya geçer, gidecek yer kalmayınca <b>geri izler</b>. Bunu özyineleme ya da bir <b>yığın</b> sağlar. Her düğüme bir <b>keşif (d)</b> ve <b>bitiş (f)</b> zamanı verilir; bu zamanlar döngü bulmayı ve topolojik sıralamayı mümkün kılar.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Özyineleme ve geri izleme</h2>
+  <div class="grid2 mb">
+    <div class="pseudo"><span class="f">DFS</span>(G):
+  zaman ← 0
+  <span class="k">for</span> her u (alfabe sırasıyla):
+    <span class="k">if</span> u keşfedilmediyse: <span class="f">ZİYARET</span>(u)
+
+<span class="f">ZİYARET</span>(u):
+  d[u] ← ++zaman              <span class="c">// keşif</span>
+  <span class="k">for</span> u'nun her komşusu v:
+    <span class="k">if</span> v keşfedilmediyse:
+      ebeveyn[v] ← u; <span class="f">ZİYARET</span>(v)
+  f[u] ← ++zaman              <span class="c">// bitiş</span></div>
+    <div class="card"><h3><span class="ic">✓</span>Kenar türleri (u → v incelenirken)</h3>
+      <ol class="rule-list">
+        <li><b>Ağaç kenarı:</b> v keşfedilmemiş; DFS v'ye iner.</li>
+        <li><b>Geri kenar:</b> v hâlâ yığında (u'nun atası). <b>Döngü var</b> demektir.</li>
+        <li><b>İleri kenar</b> (yalnız yönlü): v, u'nun bitmiş bir torunu.</li>
+        <li><b>Çapraz kenar</b> (yalnız yönlü): v başka bir dalda ve bitmiş.</li>
+      </ol></div>
+  </div>
+  <div class="grid3 mb">
+    <div class="card"><span class="case-badge">Döngü testi</span><h3>Geri kenar = döngü</h3><p>DFS sırasında bir geri kenar bulunursa graf döngü içerir; hiç bulunmazsa döngüsüzdür.</p></div>
+    <div class="card"><span class="case-badge teal">Topolojik sıralama</span><h3>Bitiş zamanına göre ters</h3><p>Döngüsüz yönlü bir grafta (DAG) düğümleri <b>f değerine göre azalan</b> sıralamak, her okun soldan sağa gittiği bir sıra verir: ders önkoşulları, derleme sırası.</p></div>
+    <div class="card"><span class="case-badge pink">Parantez teoremi</span><h3>[d, f] aralıkları iç içe</h3><p>İki düğümün aralıkları ya ayrıktır ya da biri diğerini tamamen içerir. İçeren düğüm, içerilenin DFS ağacındaki atasıdır.</p></div>
+  </div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#f59e0b">işlenen düğüm</span><span style="--c:#f59e0b">yığında bekleyen (kesikli)</span><span style="--c:#059669">bitmiş</span><span style="--c:var(--accent)">ağaç kenarı</span><span style="--c:#db2777">geri kenar</span><span style="--c:#0d9488">ileri kenar</span><span style="--c:#64748b">çapraz kenar</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>Yönsüz grafta DFS(A) ve döngü</h3></div>
+    <p>Etiketler d/f zamanlarıdır. A–B–D–G–E… diye derine inen yolu, çıkmazda geri dönüşleri ve döngüleri gösteren <b>geri kenarları</b> izleyin.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Yönlü grafta kenar sınıflandırma</h3></div>
+    <p>Aynı DFS bu kez dört kenar türünü de üretir: C→A geri, A→C ileri, D→C çapraz kenardır.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex3">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Topolojik sıralama: ders önkoşulları</h3></div>
+    <p>Okların anlamı “önce bu alınmalı”. Her düğüm bittiğinde listenin başına eklenir; sonuçta tüm önkoşullara uyan bir ders sırası çıkar. Geri kenar olmadığı için graf döngüsüzdür.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Grafı ve başlangıç düğümünü seçin. Rastgele graflarda geri kenar çıkıp çıkmadığına bakarak döngü olup olmadığını tahmin edin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th></th><th>BFS</th><th>DFS</th></tr></thead>
+      <tbody>
+        <tr><td>Bekleme yapısı</td><td>Kuyruk</td><td>Yığın / özyineleme</td></tr>
+        <tr><td>Süre (liste)</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+        <tr><td>Ek bellek</td><td>O(V) (geniş seviyeler)</td><td>O(V) (derin yollar, özyineleme derinliği)</td></tr>
+        <tr><td>Ağırlıksız en kısa yol</td><td class="good">Evet</td><td class="bad">Hayır</td></tr>
+        <tr><td>Döngü, topolojik sıra, güçlü bağlı bileşenler</td><td>Zahmetli</td><td class="good">Doğal</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="dfs" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Derinlik Öncelikli Arama (DFS)</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const B = G({ nodes: "A 0 1.6, B 1.6 0, C 1.6 3.2, D 3.2 0, E 3.2 1.6, F 3.2 3.2, G 4.8 1.6, H 6.2 1.6", edges: "A B, A C, B D, B E, C E, C F, D G, E G, F G, G H" });
+  const K = G({ nodes: "A 0 1, B 2 0, C 4 1, D 2 2.4", edges: "A B, A C, A D, B C, C A, D C", directed: true });
+  const T = G({ nodes: "A 0 0, B 0 2.4, C 2 1.2, D 4 0, E 4 2.4, F 6 1.2", edges: "A C, B C, C D, C E, D F, E F, B E", directed: true });
+  GR.example("ex1", { graph: B, algo: "dfs", opts: { start: "A" } });
+  GR.example("ex2", { graph: K, algo: "dfs", opts: { start: "A" } });
+  GR.example("ex3", { graph: T, algo: "dfs", opts: { start: "A", topo: true } });
+  GR.hero(document.getElementById("hero"), { graph: B, algo: "dfs", opts: { start: "A" } });
+  GR.lab(document.getElementById("lab"), { algo: "dfs", start: true, kind: "unwdir", opts: { topo: false }, presets: [{ name: "Yönsüz graf", graph: B, start: "A" }, { name: "Kenar türleri", graph: K, start: "A" }, { name: "Önkoşul grafı (DAG)", graph: T, start: "A" }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "DFS'te bir geri kenar bulunması neyi gösterir?", opts: ["Graf bağlı değil", "Grafta döngü var", "Graf iki parçalı", "Graf ağaçtır"], a: 1, why: "Geri kenar, yığındaki bir ataya geri döner; ata → … → u → ata bir döngüdür." },
+    { q: "Topolojik sıra DFS'ten nasıl elde edilir?", opts: ["d değerine göre artan", "f değerine göre azalan", "Alfabe sırası", "Derece sırası"], a: 1, why: "Bir düğüm, ondan ulaşılabilen tüm düğümler bittikten sonra biter; f'ye göre ters sıralama okları soldan sağa çevirir." },
+    { q: "d[u] = 2, f[u] = 9 ve d[v] = 4, f[v] = 5 ise hangisi doğrudur?", opts: ["v, u'nun atasıdır", "u, v'nin atasıdır", "Aralarında ilişki yok", "İkisi aynı düğüm"], a: 1, why: "[4, 5] aralığı [2, 9] içinde: parantez teoremine göre v, u'nun torunudur." },
+    { q: "Çok derin bir grafta özyinelemeli DFS'in riski nedir?", opts: ["Yanlış sonuç", "Yığın taşması", "Sonsuz döngü", "Kuyruk taşması"], a: 1, why: "Özyineleme derinliği V'ye ulaşabilir; büyük graflarda açık bir yığınla yinelemeli DFS yazılır." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

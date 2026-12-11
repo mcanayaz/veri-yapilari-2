@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B+ Ağaçları — Ekleme, Silme ve Aralık Sorguları (Etkileşimli Ders)</title>
+<meta name="description" content="B+ ağaçlarında arama, aralık sorgusu, ekleme (yaprak ve iç düğüm bölme) ve silme (ödünç alma, birleştirme) işlemlerinin adım adım animasyonlu anlatımı.">
+<link rel="stylesheet" href="../ortak/ders.css">
+</head>
+<body style="--accent:#d97706;--accent2:#db2777">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">B+</span>B+ Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#arama">Arama</a><a href="#ekleme">Ekleme</a><a href="#silme">Silme</a>
+    <a href="#simulator">Simülatör</a><a href="#analiz">Karşılaştırma</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Lisans Dersi</div>
+    <h1>B+ Ağaçları</h1>
+    <p class="sub">Veritabanı indekslerinin arkasındaki yapı</p>
+    <p>B+ ağacı, B ağacının iki küçük ama güçlü değişikliğidir: <b>tüm veriler yapraklarda</b> durur, iç düğümler yalnızca
+      yol gösterir; yapraklar da birbirine <b>bağlı liste</b> ile bağlıdır. Böylece "30 ile 70 arasındaki kayıtlar" gibi
+      aralık sorguları tek bir iniş ve ardından yaprak boyunca yürüyüşle yanıtlanır.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#simulator">Simülatöre Git</a></div>
+  </div>
+  <div id="hero"></div>
+</header>
+
+<!-- ================= FİKİR ================= -->
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Temel fikir: yol gösteren iç düğümler, veri tutan yapraklar</h2>
+  <p class="intro">B ağacında bir anahtar ağacın herhangi bir düzeyinde olabilir. B+ ağacında ise her anahtar <b>mutlaka bir yaprakta</b> bulunur;
+    iç düğümlerdeki anahtarlar yaprakların <b>kopyası</b>dır ve yalnızca hangi çocuğa inileceğini söyler. Bu derste <b>m = 4</b>
+    kullanıyoruz: düğüm başına en fazla 3 anahtar.</p>
+  <div class="grid2 mb">
+    <div class="card"><span class="case-badge teal">B ağacı</span><h3>Veri her düzeyde</h3><svg class="board small" id="sB"></svg>
+      <p>10–70 arası anahtarlar. Kökteki 20 ve 40 gerçek kayıtlardır ve başka hiçbir yerde yoktur; Ara(40) kökte biter.</p></div>
+    <div class="card"><span class="case-badge amber">B+ ağacı</span><h3>Veri yalnızca yapraklarda</h3><svg class="board small" id="sP"></svg>
+      <p>Aynı anahtarlar. Kökteki 30 ve 50 yalnızca yol tabelasıdır; ikisi de yapraklarda ayrıca durur. Yapraklar soldan sağa okununca tüm anahtarlar sırayla gelir.</p></div>
+  </div>
+  <div class="card mb">
+    <h3><span class="ic">✓</span>B+ ağacının kuralları (m = 4)</h3>
+    <ol class="rule-list">
+      <li><b>Yapraklar:</b> tüm anahtarları (ve kayıtları ya da kayıtlara işaretçileri) tutar; en fazla m − 1 anahtar.</li>
+      <li><b>İç düğümler:</b> yalnızca <b>ayırıcı</b> anahtar tutar. Kural: bir ayırıcının <b>solundaki alt ağaçtakiler küçük</b>, <b>sağındakiler büyük ya da eşit</b>tir.</li>
+      <li><b>Bağlı yapraklar:</b> her yaprak, sağındaki yaprağı gösteren bir işaretçiye sahiptir.</li>
+      <li><b>Denge ve doluluk:</b> B ağacındaki gibi tüm yapraklar aynı derinliktedir ve kök dışındaki düğümler en az yarı doludur.</li>
+    </ol>
+  </div>
+  <div class="callout info">Kaynaklarda küçük farklar görebilirsiniz: bazıları yaprak ve iç düğüm için ayrı kapasite tanımlar, bazıları
+    eşit anahtarı soldaki alt ağaca koyar. Fikir aynıdır; bu sayfa "eşitse sağa" kuralını ve her düğüm için aynı m'yi kullanır.</div>
+</section>
+
+<!-- ================= ARAMA ================= -->
+<section id="arama" class="section">
+  <h2><span class="num">2</span>Arama ve aralık sorgusu</h2>
+  <p class="intro">Arama, anahtar bir iç düğümde görülse bile <b>her zaman yaprağa kadar iner</b>, çünkü veri oradadır.
+    Aralık sorgusunda alt sınırın yaprağı bulunur ve oradan bağlı liste boyunca sağa yürünür; ağaca geri çıkmak gerekmez.</p>
+  <div class="example card" id="exSearch">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>Ara(50): iç düğümde görülen anahtar</h3></div>
+    <p>50 kökte görülür ama arama durmaz: "eşitse sağa" kuralıyla sağ alt ağaca, oradan yaprağa inilir.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="exRange">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Aralık(35 … 75)</h3></div>
+    <p>35'in düşeceği yaprağa tek bir inişle varılır; ardından yaprak bağlantıları izlenerek 75 aşılana kadar sağa gidilir.
+      "Notu 35 ile 75 arasındaki öğrenciler" gibi bir SQL sorgusu tam olarak böyle çalışır.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<!-- ================= EKLEME ================= -->
+<section id="ekleme" class="section">
+  <h2><span class="num">3</span>Ekleme: yaprak bölünmesi kopyalar, iç düğüm bölünmesi taşır</h2>
+  <p class="intro">Anahtar doğru yaprağa eklenir. Yaprak taşarsa bölünür. Buradaki ince fark B+ ağacının özüdür:</p>
+  <div class="grid2 mb">
+    <div class="card"><span class="case-badge amber">Yaprak bölünmesi</span><h3>Ayırıcı yukarı <u>kopyalanır</u></h3>
+      <p>(10 20 30 40) taşarsa (10 20) ve (30 40) olur. Sağ yaprağın ilk anahtarı <b>30 üst düğüme kopyalanır</b>, ama yaprakta da kalır.
+        Veri hiçbir zaman yapraktan ayrılmaz. Yeni yaprak bağlı listeye eklenir.</p></div>
+    <div class="card"><span class="case-badge pink">İç düğüm bölünmesi</span><h3>Ortanca yukarı <u>taşınır</u></h3>
+      <p>İç düğüm taşarsa B ağacındaki gibi davranır: ortanca ayırıcı üst düğüme <b>çıkar</b> ve bölünen düğümde kalmaz.
+        İç düğümlerdeki anahtarlar zaten kopya olduğu için bir kopya daha gerekmez.</p></div>
+  </div>
+  <div class="legend">
+    <span style="--c:#f59e0b">ziyaret edilen düğüm</span><span style="--c:#059669">yeni / bulunan</span><span style="--c:#dc2626">taşan / eksik düğüm</span>
+    <span style="--c:#db2777">bölünen düğüm</span><span style="--c:#0d9488">ödünç veren</span><span style="--c:#7c3aed">birleştirilen</span>
+  </div>
+
+  <div class="example card" id="exIns1">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>İlk yaprak bölünmesi: 10, 20, 30, 40</h3></div>
+    <p>Dördüncü anahtar yaprağı taşırır. Sağ yaprağın ilk anahtarı 30 yeni köke kopyalanır; 30 yaprakta da durur.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exIns2">
+    <div class="example-head"><span class="ex-no">Örnek 4</span><h3>Yaprak ve iç düğüm bölünmesi birlikte: 10, 20, …, 100</h3></div>
+    <p>Eklemeler sürdükçe kök de taşar. Bu kez ortanca ayırıcı yukarı <b>taşınır</b>: iç düğüm bölünmesinde anahtar tek kopya olarak kalır.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exIns3">
+    <div class="example-head"><span class="ex-no">Örnek 5</span><h3>Harflerle: K R A M T B E P W</h3></div>
+    <p>Harfler alfabe sırasıyla karşılaştırılır. Sonunda yaprak zincirini soldan sağa okuduğunuzda alfabe sırasını elde edersiniz.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<!-- ================= SİLME ================= -->
+<section id="silme" class="section">
+  <h2><span class="num">4</span>Silme</h2>
+  <p class="intro">Anahtar her zaman bir yapraktan silinir (iç düğümden silme durumu yoktur). Yaprak eksilirse onarım B ağacına benzer,
+    ama yaprak düzeyinde ayırıcılar <b>kopyalanarak</b> güncellenir.</p>
+  <div class="grid4 mb">
+    <div class="card"><span class="case-badge">Durum 0</span><h3>Yapraktan sil</h3><p>Yaprak eksilmezse iş biter. Silinen anahtarın iç düğümde bir kopyası varsa sağ alt ağacın yeni en küçüğüyle güncellenir.</p></div>
+    <div class="card"><span class="case-badge teal">Durum 1</span><h3>Yapraklar arası ödünç</h3><p>Kardeş yaprak bir anahtar verir; ebeveyndeki ayırıcı, sağdaki yaprağın <b>yeni ilk anahtarına</b> ayarlanır.</p></div>
+    <div class="card"><span class="case-badge red">Durum 2</span><h3>Yaprak birleştirme</h3><p>İki yaprak birleşir, aradaki ayırıcı ebeveynden <b>silinir</b> (aşağı inmez, çünkü yaprakta zaten var). Bağlı liste güncellenir.</p></div>
+    <div class="card"><span class="case-badge amber">Durum 3</span><h3>İç düğümde onarım</h3><p>Ebeveyn eksilirse onarım B ağacındaki gibi sürer: ayırıcı aşağı iner. Kök boşalırsa ağaç kısalır.</p></div>
+  </div>
+
+  <div class="example card" id="exDel1">
+    <div class="example-head"><span class="ex-no">Örnek 6</span><h3>Ayırıcı olan bir anahtarı silmek: Sil(70)</h3></div>
+    <p>70 hem yaprakta hem de iç düğümde ayırıcı olarak bulunuyor. Yapraktan silinir; iç düğümdeki kopyanın yerine sağ alt ağacın yeni en küçüğü (80) yazılır.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel2">
+    <div class="example-head"><span class="ex-no">Örnek 7</span><h3>Sol yapraktan ödünç: Sil(115)</h3></div>
+    <p>Yaprak boşalır; sol kardeşin en büyüğü 90 bu yaprağa geçer ve ayırıcı 90 olarak güncellenir.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel3">
+    <div class="example-head"><span class="ex-no">Örnek 8</span><h3>Sağ yapraktan ödünç: Sil(105)</h3></div>
+    <p>Sağ kardeşin en küçüğü 140 sol yaprağa geçer; sağ yaprağın yeni ilk anahtarı 200, ayırıcı olur.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel4">
+    <div class="example-head"><span class="ex-no">Örnek 9</span><h3>Yaprak birleştirme: Sil(25)</h3></div>
+    <p>Kardeşler ödünç veremez. Boşalan yaprak kardeşiyle birleşir ve aradaki ayırıcı ebeveynden çıkarılır.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel5">
+    <div class="example-head"><span class="ex-no">Örnek 10</span><h3>Ağacın kısalması: Sil(45)</h3></div>
+    <p>Son iki yaprak birleşince kökün tek ayırıcısı da gider. Boş kök atılır ve tek yaprak ağacın kendisi olur.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<!-- ================= SİMÜLATÖR ================= -->
+<section id="simulator" class="section">
+  <h2><span class="num">5</span>Simülatör</h2>
+  <p class="intro">Anahtar ekleyip silin, <b>Aralık</b> sorgusu çalıştırın. Bir <b>sayı</b> (−999…999) ya da tek bir <b>harf</b> (A–Z) kullanabilirsiniz.</p>
+  <div class="card" id="sim"></div>
+</section>
+
+<!-- ================= KARŞILAŞTIRMA ================= -->
+<section id="analiz" class="section">
+  <h2><span class="num">6</span>B ağacı mı, B+ ağacı mı?</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th></th><th>B ağacı</th><th>B+ ağacı</th></tr></thead>
+      <tbody>
+        <tr><td>Veri nerede?</td><td>Her düğümde</td><td class="good">Yalnızca yapraklarda</td></tr>
+        <tr><td>Anahtar tekrarı</td><td>Her anahtar bir kez</td><td>Ayırıcılar iç düğümlerde kopya olarak tekrar eder</td></tr>
+        <tr><td>Tek kayıt arama</td><td>O(log n), bazen yaprağa inmeden biter</td><td>O(log n), her zaman yaprağa iner</td></tr>
+        <tr><td>Aralık sorgusu</td><td>Ağaçta inip çıkmak gerekir</td><td class="good">O(log n + k): bir iniş + yaprak zinciri</td></tr>
+        <tr><td>İç düğüm kapasitesi</td><td>Veri de tuttuğu için daha az anahtar</td><td class="good">Yalnızca anahtar → daha fazla çocuk, daha basık ağaç</td></tr>
+        <tr><td>Kullanım</td><td>Bazı dosya sistemleri</td><td>MySQL InnoDB, PostgreSQL, SQLite, NTFS, ext4 indeksleri</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout info">Tam tablo taraması (ör. <code>SELECT * … ORDER BY id</code>) B+ ağacında en soldaki yaprağa inip bağlı listeyi
+    sonuna kadar okumaktan ibarettir; bu da sıralı disk okumasıdır ve çok hızlıdır.</div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="section">
+  <h2><span class="num">7</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · B+ Ağaçları</span><a href="../index.html">← Tüm ders notları</a></footer>
+
+<script src="../ortak/btree.js"></script>
+<script src="../ortak/rbtree.js"></script>
+<script src="../ortak/oynatici.js"></script>
+<script>
+(function () {
+  "use strict";
+  const O = { order: 4, plus: true };
+  const TEN = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  const frameOf = t => ({ tree: t.snap(), marks: bmk() });
+  VY.staticTree(document.getElementById("sB"), frameOf(BTree.build([10, 20, 30, 40, 50, 60, 70], { order: 4 })));
+  VY.staticTree(document.getElementById("sP"), frameOf(BTree.build([10, 20, 30, 40, 50, 60, 70], O)), { plus: true });
+
+  VY.example("exSearch", { opts: O, build: TEN, intro: "10–100 arası anahtarlarla kurulmuş B+ ağacı.", ops: [["search", 50]] });
+  VY.example("exRange", { opts: O, build: TEN, intro: "Aynı ağaç. 35 ile 75 arasındaki anahtarlar istenecek.", ops: [["range", 35, 75]] });
+  VY.example("exIns1", { opts: O, intro: "Boş bir B+ ağacı (m = 4, düğüm başına en fazla 3 anahtar).", ops: [10, 20, 30, 40].map(k => ["insert", k]) });
+  VY.example("exIns2", { opts: O, intro: "Boş bir B+ ağacı. 10'dan 100'e kadar sırayla eklenecek.", ops: TEN.map(k => ["insert", k]) });
+  VY.example("exIns3", { opts: O, intro: "Boş bir B+ ağacı. Harfler sırayla eklenecek.", ops: "KRAMTBEPW".split("").map(c => ["insert", c]),
+    outro: "Yaprak zinciri soldan sağa: A B E K M P R T W, yani alfabe sırası." });
+
+  VY.example("exDel1", { opts: O, build: TEN, intro: "Başlangıç ağacı. 70 silinecek.", ops: [["remove", 70]] });
+  VY.example("exDel2", { opts: O, build: [115, 80, 105, 55, 90], pre: [105, 55], intro: "Başlangıç ağacı. 115 silinecek.", ops: [["remove", 115]] });
+  VY.example("exDel3", { opts: O, build: [100, 55, 140, 105, 200], pre: [55, 100], intro: "Başlangıç ağacı. 105 silinecek.", ops: [["remove", 105]] });
+  VY.example("exDel4", { opts: O, build: [105, 25, 170, 70, 75, 20], pre: [20, 75], intro: "Başlangıç ağacı. 25 silinecek.", ops: [["remove", 25]] });
+  VY.example("exDel5", { opts: O, build: [120, 165, 45, 55, 195], pre: [195, 165, 120], intro: "Başlangıç ağacı. 45 silinecek.", ops: [["remove", 45]] });
+
+  VY.Simulator(document.getElementById("sim"), { type: "btree", plus: true, orders: [3, 4, 5, 6], order: 4, start: TEN,
+    startMsg: "Hazır: 10–100 arası anahtarlarla kurulmuş B+ ağacı. Bir anahtar ekleyin ya da aralık sorgusu çalıştırın." });
+
+  VY.heroLoop(document.getElementById("hero"), () => BTree.build([10, 20, 30, 40, 50, 60, 70, 80], O), { view: "multi", plus: true }, t => {
+    const ks = t.keys();
+    if (ks.length > 13) return ["remove", ks[Math.floor(Math.random() * ks.length)]];
+    if (ks.length < 5 || Math.random() < 0.6) { let k; do { k = 5 + 5 * Math.floor(Math.random() * 20); } while (ks.includes(k)); return ["insert", k]; }
+    return ["remove", ks[Math.floor(Math.random() * ks.length)]];
+  });
+
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "B+ ağacında asıl veriler (kayıtlar) nerede tutulur?", opts: ["Kökte", "İç düğümlerde", "Yalnızca yapraklarda", "Her düzeyde"], a: 2, why: "İç düğümler yalnızca ayırıcı tutar; tüm kayıtlar yapraklardadır." },
+    { q: "Yaprak (10 20 30 40) bölündüğünde ne olur? (m = 4)", opts: ["30 yukarı taşınır, yapraktan çıkar", "30 yukarı kopyalanır, yaprakta da kalır", "20 yukarı taşınır", "Hiçbir anahtar yukarı çıkmaz"], a: 1, why: "Yaprak bölünmesinde sağ yaprağın ilk anahtarı kopyalanır; veri yapraktan ayrılmaz." },
+    { q: "İç düğüm bölünmesinde ortanca ayırıcıya ne olur?", opts: ["Kopyalanır", "Yukarı taşınır ve bölünen düğümde kalmaz", "Silinir", "Yaprağa iner"], a: 1, why: "İç düğüm bölünmesi B ağacındaki gibidir: ortanca yukarı çıkar." },
+    { q: "Aralık sorgusu B+ ağacında neden hızlıdır?", opts: ["İç düğümler sıralı olduğu için", "Yapraklar bağlı liste ile birbirine bağlı olduğu için", "Ağaç ikili olduğu için", "Hash kullandığı için"], a: 1, why: "Alt sınırın yaprağına inildikten sonra yaprak zinciri izlenir: O(log n + k)." },
+    { q: "İki yaprak birleşirken aradaki ayırıcıya ne olur?", opts: ["Birleşen yaprağa iner", "Ebeveynden silinir", "Köke çıkar", "Kardeşe taşınır"], a: 1, why: "Ayırıcı yalnızca bir kopyaydı; asıl anahtar zaten yapraktadır, bu yüzden ebeveynden silinir." },
+    { q: "Ara(50) çalışırken 50 kökte görülürse ne olur?", opts: ["Arama biter", "Arama yaprağa kadar sürer", "Sol alt ağaca inilir", "Hata verilir"], a: 1, why: "Kökteki 50 yalnızca bir yol tabelasıdır; kayıt yapraktadır." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../ortak/portal-link.js" defer></script>
+</body>
+</html>

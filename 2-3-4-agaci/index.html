@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-3-4 Ağaçları — Ekleme ve Silme (Etkileşimli Ders)</title>
+<meta name="description" content="2-3-4 ağaçlarında arama, ekleme (bölme) ve silme (ödünç alma, birleştirme) işlemlerinin adım adım animasyonlu anlatımı.">
+<link rel="stylesheet" href="../ortak/ders.css">
+</head>
+<body style="--accent:#4f46e5;--accent2:#7c3aed">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">234</span>2-3-4 Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#arama">Arama</a><a href="#ekleme">Ekleme</a><a href="#silme">Silme</a>
+    <a href="#simulator">Simülatör</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Lisans Dersi</div>
+    <h1>2-3-4 Ağaçları</h1>
+    <p class="sub">Her yaprağı aynı derinlikte tutan çok yollu arama ağacı</p>
+    <p>Bir düğümde <b>1, 2 ya da 3 anahtar</b> ve buna göre <b>2, 3 ya da 4 çocuk</b> bulunur. Ağaç büyürken aşağıya değil
+      <b>yukarıya</b> doğru büyür: dolan düğüm bölünür ve ortadaki anahtar ebeveyne çıkar. Bu yüzden ağaç her zaman
+      kusursuz dengelidir ve tüm işlemler <b>O(log n)</b> sürer.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#simulator">Simülatöre Git</a></div>
+  </div>
+  <div id="hero"></div>
+</header>
+
+<!-- ================= FİKİR ================= -->
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Temel fikir: 2-, 3- ve 4-düğümler</h2>
+  <p class="intro">İkili arama ağacında her düğümde tek anahtar vardır ve kötü bir ekleme sırası ağacı zincire çevirebilir.
+    2-3-4 ağacı düğümlerin <b>esnek boyutta</b> olmasına izin vererek bu sorunu ortadan kaldırır. Bir düğümdeki
+    <i>k</i> anahtar, aralığı <i>k + 1</i> parçaya böler; her parça bir çocuğa gider.</p>
+  <div class="grid3 mb">
+    <div class="card"><span class="case-badge">2-düğüm</span><h3>1 anahtar, 2 çocuk</h3><svg class="board small" id="d2"></svg><p>Sol alt ağaçtakiler &lt; 40 &lt; sağ alt ağaçtakiler. Sıradan bir BST düğümü gibidir.</p></div>
+    <div class="card"><span class="case-badge teal">3-düğüm</span><h3>2 anahtar, 3 çocuk</h3><svg class="board small" id="d3"></svg><p>Sol &lt; 30 &lt; orta &lt; 60 &lt; sağ. Ortadaki çocuk iki anahtarın arasındaki değerleri tutar.</p></div>
+    <div class="card"><span class="case-badge pink">4-düğüm</span><h3>3 anahtar, 4 çocuk</h3><svg class="board small" id="d4"></svg><p>Düğüm <b>dolu</b>dur. Bir anahtar daha gelirse bölünmesi gerekir.</p></div>
+  </div>
+  <div class="card mb">
+    <h3><span class="ic">✓</span>2-3-4 ağacının kuralları</h3>
+    <ol class="rule-list">
+      <li><b>Düğüm boyutu:</b> her düğümde 1–3 anahtar vardır; <i>k</i> anahtarlı bir iç düğümün tam olarak <i>k + 1</i> çocuğu olur.</li>
+      <li><b>Sıra:</b> bir düğümün anahtarları küçükten büyüğe dizilir ve çocuklar bu anahtarların belirlediği aralıklara düşer (BST kuralının genellemesi).</li>
+      <li><b>Mükemmel denge:</b> <b>tüm yapraklar aynı derinliktedir.</b> Ekleme ve silme bu kuralı hiç bozmaz.</li>
+    </ol>
+  </div>
+  <div class="callout info"><b>2-3-4 ağacı = 4. dereceden B ağacı.</b> Bu derste gördüğünüz her şey (bölme, ödünç alma,
+    birleştirme) <a href="../b-agaci/index.html">B ağaçlarında</a> da aynen geçerlidir. Ayrıca her 2-3-4 ağacı bir
+    <a href="../kirmizi-siyah-agac/index.html">kırmızı-siyah ağaçla</a> birebir eşleşir: kırmızı-siyah ağaç, 2-3-4 ağacının ikili ağaç olarak yazılmış hâlidir.</div>
+</section>
+
+<!-- ================= ARAMA ================= -->
+<section id="arama" class="section">
+  <h2><span class="num">2</span>Arama</h2>
+  <p class="intro">Kökten başlanır. Düğümdeki anahtarlar soldan sağa karşılaştırılır: aranan değer bulunursa iş biter;
+    bulunamazsa değerin düştüğü aralığın çocuğuna inilir. Yaprakta da yoksa anahtar ağaçta değildir.
+    Yükseklik en fazla log₂(n+1) olduğu için arama <b>O(log n)</b> sürer.</p>
+  <div class="example card" id="exSearch">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>Ara(35) ve Ara(65)</h3></div>
+    <p>Önce ağaçta olan 35 aranır, ardından olmayan 65. Her düğümde hangi çocuğa inildiğine dikkat edin.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<!-- ================= EKLEME ================= -->
+<section id="ekleme" class="section">
+  <h2><span class="num">3</span>Ekleme: taşan düğümü böl</h2>
+  <p class="intro">Yeni anahtar her zaman bir <b>yaprağa</b> eklenir. Yaprak 4-düğüm iken bir anahtar daha alırsa
+    4 anahtarlı geçici bir düğüm oluşur. Bu <b>taşma</b>dır ve düğüm bölünerek giderilir.</p>
+  <div class="grid2 mb">
+    <div class="card">
+      <span class="case-badge">Aşağıdan yukarı (klasik)</span>
+      <h3>Önce ekle, taşarsa böl</h3>
+      <ol class="rule-list">
+        <li>Arama yapar gibi doğru yaprağa in ve anahtarı sıralı konumuna yerleştir.</li>
+        <li>Yaprakta 4 anahtar olduysa: soldaki 2 anahtar bir düğüm, sağdaki 1 anahtar başka bir düğüm olur; <b>ortanca (2. sıradaki) anahtar ebeveyne çıkar.</b></li>
+        <li>Ebeveyn de taşarsa aynı işlem yukarıda tekrarlanır. Kök bölünürse <b>yeni bir kök</b> oluşur ve ağaç bir seviye uzar.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <span class="case-badge pink">Yukarıdan aşağı (tek geçiş)</span>
+      <h3>İnerken dolu düğümleri önceden böl</h3>
+      <ol class="rule-list">
+        <li>Kökten yaprağa inerken karşılaşılan her <b>4-düğümü hemen böl</b>: ortadaki anahtar ebeveyne çıkar.</li>
+        <li>Ebeveyn önceden bölündüğü için dolu olamaz; ortanca anahtar ona her zaman sığar.</li>
+        <li>Yaprağa varıldığında yaprak dolu değildir; anahtar doğrudan eklenir. Yukarı geri dönmek gerekmez.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout">Ağacın yüksekliği <b>yalnızca kök bölündüğünde</b> artar ve o zaman da tüm yapraklar aynı anda bir seviye
+    aşağı iner. Yaprakların hep aynı derinlikte kalmasının sebebi budur.</div>
+  <div class="legend">
+    <span style="--c:#f59e0b">ziyaret edilen düğüm</span><span style="--c:#059669">yeni / bulunan</span><span style="--c:#dc2626">taşan / eksik düğüm</span>
+    <span style="--c:#db2777">bölünen düğüm</span><span style="--c:#0d9488">ödünç veren</span><span style="--c:#7c3aed">birleştirilen</span>
+  </div>
+
+  <div class="example card" id="exIns1">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Sıralı ekleme: 10, 20, 30, …, 90</h3></div>
+    <p>İkili arama ağacını zincire çeviren en kötü sıra. 2-3-4 ağacında ise her bölünme ortadaki anahtarı yukarı taşır
+      ve ağaç dengeli kalır. 40, 60 ve 80 eklenince yaprak bölünür; 80'den sonra kök bir 4-düğüm olur.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exIns2">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Zincirleme bölünme ve ağacın uzaması</h3></div>
+    <p>Kök (20, 40, 60) ve en sağdaki yaprak (70, 80, 90) dolu. 85 eklenince yaprak taşar ve bölünür; yukarı çıkan 80
+      bu kez kökü taşırır. Kök de bölünür, yeni bir kök oluşur ve ağaç bir seviye uzar.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exIns3">
+    <div class="example-head"><span class="ex-no">Örnek 4</span><h3>Harflerle yukarıdan aşağı ekleme: A S E R C H I N G X</h3></div>
+    <p>Harfler alfabe sırasıyla karşılaştırılır. Bu kez <b>yukarıdan aşağı</b> yöntem kullanılıyor: inerken rastlanan her
+      4-düğüm, anahtar eklenmeden <i>önce</i> bölünür. Sonuç aşağıdan yukarı yöntemden farklı bir şekil olabilir, ama ikisi de geçerli bir 2-3-4 ağacıdır.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<!-- ================= SİLME ================= -->
+<section id="silme" class="section">
+  <h2><span class="num">4</span>Silme: eksilen düğümü onar</h2>
+  <p class="intro">Silme, eklemenin tersidir. Anahtarı yapraktan çıkarmak kolaydır; sorun, yaprak <b>boş kalırsa</b>
+    (0 anahtar) ortaya çıkar. Buna <b>eksilme (underflow)</b> denir ve iki yolla onarılır.</p>
+  <div class="grid4 mb">
+    <div class="card"><span class="case-badge">Durum 0</span><h3>Yapraktan sil</h3><p>Yaprakta en az 2 anahtar varsa anahtar çıkarılır, iş biter.</p></div>
+    <div class="card"><span class="case-badge amber">Durum 1</span><h3>İç düğümden sil</h3><p>Anahtarın yerine <b>inorder öncülü</b> (sol alt ağacın en büyüğü) konur; silme o yapraktan devam eder.</p></div>
+    <div class="card"><span class="case-badge teal">Durum 2</span><h3>Kardeşten ödünç al</h3><p>Komşu kardeşte 2+ anahtar varsa: ebeveyndeki ayırıcı aşağı iner, kardeşin uçtaki anahtarı ayırıcının yerine çıkar. Bu bir <b>döndürme</b>dir.</p></div>
+    <div class="card"><span class="case-badge red">Durum 3</span><h3>Kardeşle birleştir</h3><p>Kardeş de 1 anahtarlıysa: ebeveyndeki ayırıcı aşağı iner ve iki düğüm birleşir. Ebeveyn eksilirse onarım <b>yukarıda</b> sürer.</p></div>
+  </div>
+  <div class="callout warn">Birleştirme ebeveynden bir anahtar alır. Ebeveyn de boş kalırsa aynı onarım bir üst seviyede
+    tekrarlanır. Sonunda kök boşalırsa kök silinir ve ağaç <b>bir seviye kısalır</b>. Ekleme ağacı yukarıdan uzatır,
+    silme yukarıdan kısaltır; yapraklar yine hep aynı derinlikte kalır.</div>
+
+  <div class="example card" id="exDel1">
+    <div class="example-head"><span class="ex-no">Örnek 5</span><h3>Yapraktan ve iç düğümden silme: Sil(10), Sil(40)</h3></div>
+    <p>10 kalabalık bir yapraktadır, doğrudan çıkarılır. 40 ise kökte; yerine inorder öncülü 35 geçer ve silme 35'in yaprağında tamamlanır.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel2">
+    <div class="example-head"><span class="ex-no">Örnek 6</span><h3>Sağ kardeşten ödünç alma: Sil(80)</h3></div>
+    <p>80'in yaprağı tek anahtarlıdır, silinince boş kalır. Sağ kardeşte (100, 110, 140) fazladan anahtar var:
+      ayırıcı 90 aşağı iner, kardeşin en küçüğü 100 ebeveyne çıkar.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel3">
+    <div class="example-head"><span class="ex-no">Örnek 7</span><h3>Sol kardeşten ödünç alma: Sil(65)</h3></div>
+    <p>Bu kez fazlası olan kardeş soldadır: ayırıcı 50 aşağı iner, sol kardeşin en büyüğü 15 yukarı çıkar. Ödünç alma
+      her zaman ebeveyn üzerinden yapılır, çünkü BST sırası başka türlü korunamaz.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel4">
+    <div class="example-head"><span class="ex-no">Örnek 8</span><h3>Kardeşle birleştirme: Sil(5)</h3></div>
+    <p>5 silinince yaprak boşalır ve tek kardeşi (95) yalnızca 1 anahtarlıdır, ödünç veremez. Ayırıcı 60 aşağı iner
+      ve iki düğüm birleşerek (60, 95) olur. Ebeveynde hâlâ anahtar kaldığı için onarım burada biter.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel5">
+    <div class="example-head"><span class="ex-no">Örnek 9</span><h3>Zincirleme birleştirme ve ağacın kısalması: Sil(55)</h3></div>
+    <p>Tüm düğümler tek anahtarlı. 55 silinince yaprak birleşir, bu ebeveyni boşaltır; ebeveyn de kardeşiyle birleşir ve
+      sonunda kök boşalır. Boş kök atılır, ağaç bir seviye kısalır.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<!-- ================= SİMÜLATÖR ================= -->
+<section id="simulator" class="section">
+  <h2><span class="num">5</span>Simülatör</h2>
+  <p class="intro">Kendi anahtarlarınızla deneyin: bir <b>sayı</b> (−999…999) ya da tek bir <b>harf</b> (A–Z) yazabilirsiniz.
+    Bölme yöntemini değiştirip aynı anahtarlarla oluşan ağaçları karşılaştırın.</p>
+  <div class="card" id="sim"></div>
+</section>
+
+<!-- ================= ANALİZ ================= -->
+<section id="analiz" class="section">
+  <h2><span class="num">6</span>Karmaşıklık ve yükseklik</h2>
+  <div class="grid2 mb">
+    <div class="card">
+      <h3><span class="ic">h</span>Yükseklik sınırı</h3>
+      <p>Her düğüm en az 2, en fazla 4 çocuğa sahip olduğundan n anahtarlı bir 2-3-4 ağacının yüksekliği h için:</p>
+      <div class="formula">log₄(n + 1) ≤ h + 1 ≤ log₂(n + 1)</div>
+      <p>Yani 1 milyon anahtarda bile yükseklik en fazla yaklaşık <b>20</b> düğümdür.</p>
+    </div>
+    <div class="card">
+      <h3><span class="ic">⚖</span>Neden hep dengeli?</h3>
+      <ul>
+        <li>Ekleme ağacı yalnızca <b>kökü bölerek</b> uzatır: tüm yapraklar aynı anda bir seviye iner.</li>
+        <li>Silme ağacı yalnızca <b>kökü boşaltarak</b> kısaltır: tüm yapraklar aynı anda bir seviye çıkar.</li>
+        <li>Böylece "yapraklar aynı derinlikte" kuralı hiçbir işlemde bozulmaz.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>İşlem</th><th>Dengesiz BST (en kötü)</th><th>2-3-4 ağacı</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>Arama</td><td class="bad">O(n)</td><td class="good">O(log n)</td><td>Düğüm başına en fazla 3 karşılaştırma</td></tr>
+        <tr><td>Ekleme</td><td class="bad">O(n)</td><td class="good">O(log n)</td><td>En fazla h bölünme</td></tr>
+        <tr><td>Silme</td><td class="bad">O(n)</td><td class="good">O(log n)</td><td>En fazla h birleştirme + 1 ödünç</td></tr>
+        <tr><td>Bellek</td><td>O(n)</td><td>O(n)</td><td>Düğümlerde boş anahtar yerleri kalabilir</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout info">Uygulamada 2-3-4 ağacı genellikle doğrudan kodlanmaz; değişken boyutlu düğümler zahmetlidir.
+    Bunun yerine aynı yapıyı ikili düğümlerle temsil eden <a href="../kirmizi-siyah-agac/index.html">kırmızı-siyah ağaç</a> kullanılır.</div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="section">
+  <h2><span class="num">7</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · 2-3-4 Ağaçları</span><a href="../index.html">← Tüm ders notları</a></footer>
+
+<script src="../ortak/btree.js"></script>
+<script src="../ortak/rbtree.js"></script>
+<script src="../ortak/oynatici.js"></script>
+<script>
+(function () {
+  "use strict";
+  const O = { order: 4 };
+  const one = keys => ({ id: "s", keys, leaf: true, kids: [] });
+  const sample = (keys, kids) => ({ tree: { id: "r", keys, leaf: false, kids: kids.map((k, i) => ({ id: "c" + i, keys: k, leaf: true, kids: [] })) }, marks: { n: {}, k: {} } });
+  VY.staticTree(document.getElementById("d2"), sample([40], [[15, 25], [55]]));
+  VY.staticTree(document.getElementById("d3"), sample([30, 60], [[10], [45], [70, 80]]));
+  VY.staticTree(document.getElementById("d4"), sample([20, 40, 60], [[10], [30], [50], [70]]));
+
+  const SEARCH_TREE = [10, 20, 30, 40, 50, 60, 70, 80, 90, 25, 35, 5, 15];
+  VY.example("exSearch", { opts: O, build: SEARCH_TREE, intro: "Başlangıç ağacı.", ops: [["search", 35], ["search", 65]] });
+  VY.example("exIns1", { opts: O, intro: "Boş bir 2-3-4 ağacı. 10'dan 90'a kadar sırayla eklenecek.", ops: [10, 20, 30, 40, 50, 60, 70, 80, 90].map(k => ["insert", k]),
+    outro: "Sonuç: 9 anahtar, yükseklik yalnızca 2. Aynı sırayla kurulan ikili arama ağacının yüksekliği 9 olurdu." });
+  VY.example("exIns2", { opts: O, build: [10, 20, 30, 40, 50, 60, 70, 80, 90], intro: "Kök ve en sağdaki yaprak dolu. Şimdi 85 eklenecek.", ops: [["insert", 85]], outro: "Yükseklik 2'den 3'e çıktı ve tüm yapraklar birlikte bir seviye indi." });
+  VY.example("exIns3", { opts: { order: 4, topDown: true }, intro: "Boş ağaç, yukarıdan aşağı bölme yöntemi.", ops: "ASERCHINGX".split("").map(c => ["insert", c]),
+    outro: "Bitti. In-order dolaşım alfabe sırasını verir: A C E G H I N R S X." });
+
+  VY.example("exDel1", { opts: O, build: SEARCH_TREE, intro: "Başlangıç ağacı. Önce 10, sonra 40 silinecek.", ops: [["remove", 10], ["remove", 40]] });
+  VY.example("exDel2", { opts: O, build: [20, 65, 80, 90, 100, 110, 140], intro: "Başlangıç ağacı. 80 silinecek.", ops: [["remove", 80]] });
+  VY.example("exDel3", { opts: O, build: [80, 15, 145, 50, 10, 65, 135], intro: "Başlangıç ağacı. 65 silinecek.", ops: [["remove", 65]] });
+  VY.example("exDel4", { opts: O, build: [5, 60, 95, 105, 115, 140, 145], intro: "Başlangıç ağacı. 5 silinecek.", ops: [["remove", 5]] });
+  VY.example("exDel5", { opts: O, build: [55, 70, 20, 15, 60, 25, 165, 180, 140, 195], pre: [165, 25, 70], intro: "Başlangıç ağacı: her düğümde tek anahtar var. 55 silinecek.", ops: [["remove", 55]] });
+
+  VY.Simulator(document.getElementById("sim"), { type: "btree", order: 4, topDownOpt: true, start: [10, 20, 30, 40, 50, 60, 70],
+    startMsg: "Hazır: 10–70 arası anahtarlarla kurulmuş bir 2-3-4 ağacı. Bir anahtar yazıp <b>Ekle</b>'ye basın." });
+
+  VY.heroLoop(document.getElementById("hero"), () => BTree.build([20, 40, 60, 10, 30, 50, 70, 25], O), { view: "multi" }, t => {
+    const ks = t.keys();
+    if (ks.length > 14) return ["remove", ks[Math.floor(Math.random() * ks.length)]];
+    if (ks.length < 5 || Math.random() < 0.6) { let k; do { k = 5 + 5 * Math.floor(Math.random() * 18); } while (ks.includes(k)); return ["insert", k]; }
+    return ["remove", ks[Math.floor(Math.random() * ks.length)]];
+  });
+
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "3 anahtarlı bir 2-3-4 düğümünün kaç çocuğu olur?", opts: ["2", "3", "4", "Değişir"], a: 2, why: "k anahtarlı iç düğümün k + 1 çocuğu vardır: 3 anahtar → 4 çocuk." },
+    { q: "Aşağıdan yukarı eklemede (10, 20, 30, 40) yaprağı taştığında hangi anahtar ebeveyne çıkar?", opts: ["10", "20", "30", "40"], a: 1, why: "4 anahtarlı geçici düğümde 2. sıradaki (ortanca) anahtar, burada 20, yukarı çıkar; (10) ve (30, 40) iki düğüm olur." },
+    { q: "2-3-4 ağacının yüksekliği hangi durumda artar?", opts: ["Her yaprak bölündüğünde", "Kök bölündüğünde", "Ödünç alındığında", "Hiçbir zaman"], a: 1, why: "Yalnızca kök bölündüğünde yeni bir kök oluşur ve tüm yapraklar birlikte bir seviye iner." },
+    { q: "Silmede eksilen düğümün kardeşi yalnızca 1 anahtarlıysa ne yapılır?", opts: ["Kardeşten ödünç alınır", "Ebeveyndeki ayırıcıyla birlikte birleştirilir", "Düğüm boş bırakılır", "Ağaç yeniden kurulur"], a: 1, why: "Kardeş ödünç veremez; ayırıcı aşağı iner ve iki düğüm birleşir. Ebeveyn eksilirse onarım yukarıda sürer." },
+    { q: "İç düğümdeki bir anahtar silinirken yerine ne konur?", opts: ["Ebeveyndeki anahtar", "İnorder öncülü ya da ardılı", "Kökteki anahtar", "Hiçbir şey"], a: 1, why: "Öncül/ardıl her zaman bir yapraktadır; anahtar onunla değiştirilir ve silme yapraktan yapılır." },
+    { q: "Yukarıdan aşağı eklemenin aşağıdan yukarıya göre avantajı nedir?", opts: ["Daha az bellek", "Yaprağa tek geçişte inilir, geri dönüş gerekmez", "Daha az bölünme garantisi", "Ağaç daha kısa olur"], a: 1, why: "Yoldaki 4-düğümler önceden bölündüğü için çıkan anahtar ebeveyne her zaman sığar; yukarı geri yürümek gerekmez." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../ortak/portal-link.js" defer></script>
+</body>
+</html>

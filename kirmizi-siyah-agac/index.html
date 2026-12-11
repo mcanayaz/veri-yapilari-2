@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kırmızı-Siyah Ağaçlar — Ekleme ve Silme (Etkileşimli Ders)</title>
+<meta name="description" content="Kırmızı-siyah ağaçlarda ekleme (3 durum) ve silme (çift siyah, 4 durum) işlemlerinin, 2-3-4 ağacı eşdeğerliğiyle birlikte adım adım animasyonlu anlatımı.">
+<link rel="stylesheet" href="../ortak/ders.css">
+</head>
+<body style="--accent:#dc2626;--accent2:#1f2937">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">KS</span>RB Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Kurallar</a><a href="#esdeger">2-3-4 bağı</a><a href="#ekleme">Ekleme</a><a href="#silme">Silme</a>
+    <a href="#simulator">Simülatör</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Lisans Dersi</div>
+    <h1>Kırmızı-Siyah Ağaçlar</h1>
+    <p class="sub">Renklerle dengelenen ikili arama ağacı</p>
+    <p>Her düğüm <b style="color:#dc2626">kırmızı</b> ya da <b>siyah</b>tır. Birkaç basit renk kuralı, en uzun yolun en kısa yolun
+      iki katını geçmemesini garanti eder; böylece arama, ekleme ve silme <b>O(log n)</b> sürer. Java'nın <code>TreeMap</code>'i,
+      C++'ın <code>std::map</code>'i ve Linux çekirdeğinin zamanlayıcısı bu yapıyı kullanır.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#simulator">Simülatöre Git</a></div>
+  </div>
+  <div id="hero"></div>
+</header>
+
+<!-- ================= KURALLAR ================= -->
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Beş kural</h2>
+  <p class="intro">Kırmızı-siyah ağaç bir ikili arama ağacıdır; her düğüm ek olarak tek bir bitlik renk bilgisi taşır.
+    Boş işaretçiler, <b>NIL</b> adı verilen siyah yapraklar olarak düşünülür.</p>
+  <div class="card mb">
+    <h3><span class="ic">✓</span>Kırmızı-siyah özellikleri</h3>
+    <ol class="rule-list">
+      <li>Her düğüm ya kırmızı ya siyahtır.</li>
+      <li><b>Kök siyahtır.</b></li>
+      <li>Tüm NIL yapraklar siyahtır.</li>
+      <li><b>Kırmızı kuralı:</b> kırmızı bir düğümün iki çocuğu da siyahtır (art arda iki kırmızı olamaz).</li>
+      <li><b>Siyah kuralı:</b> bir düğümden altındaki tüm NIL yapraklara giden her yolda <b>aynı sayıda siyah düğüm</b> vardır. Bu sayıya <i>siyah yükseklik</i> denir.</li>
+    </ol>
+  </div>
+  <div class="grid2 mb">
+    <div class="card"><span class="case-badge red">Neden dengeli?</span><h3>En uzun ≤ 2 × en kısa</h3>
+      <p>Siyah kuralı yüzünden her yolda aynı sayıda siyah düğüm vardır. Kırmızı kuralı da kırmızıların yalnızca siyahların araya
+        girmesine izin verir. Yani en uzun yol (siyah-kırmızı-siyah-kırmızı…) en kısa yolun (yalnızca siyahlar) en fazla iki katıdır:
+        <b>h ≤ 2 log₂(n + 1)</b>.</p></div>
+    <div class="card"><span class="case-badge">AVL ile fark</span><h3>Daha gevşek denge, daha az döndürme</h3>
+      <p>AVL ağacı daha sıkı dengelidir (arama biraz daha hızlı). Kırmızı-siyah ağaç ise eklemede en fazla <b>2</b>, silmede en fazla
+        <b>3</b> döndürme yapar; çoğu düzeltme yalnızca renk değiştirmektir. Sık güncellenen yapılarda bu yüzden tercih edilir.</p></div>
+  </div>
+</section>
+
+<!-- ================= 2-3-4 EŞDEĞERLİĞİ ================= -->
+<section id="esdeger" class="section">
+  <h2><span class="num">2</span>Gizli kimlik: kırmızı-siyah ağaç = 2-3-4 ağacı</h2>
+  <p class="intro">Her siyah düğümü, kırmızı çocuklarıyla birlikte <b>tek bir düğüm</b> olarak düşünün. Siyah + 0 kırmızı çocuk bir 2-düğüm,
+    siyah + 1 kırmızı bir 3-düğüm, siyah + 2 kırmızı bir 4-düğümdür. Ortaya çıkan ağaç tam olarak bir
+    <a href="../2-3-4-agaci/index.html">2-3-4 ağacıdır</a>; siyah kuralı da "tüm yapraklar aynı derinlikte" kuralının karşılığıdır.</p>
+  <div class="grid2 mb">
+    <div class="card"><span class="case-badge red">Kırmızı-siyah ağaç</span><h3>10, 20, 30, 15, 25, 5, 1, 40, 35, 50</h3><svg class="board" id="eqRB"></svg></div>
+    <div class="card"><span class="case-badge">Eşdeğer 2-3-4 ağacı</span><h3>Kırmızılar siyah ebeveyniyle birleşti</h3><svg class="board" id="eq234"></svg></div>
+  </div>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Kırmızı-siyah işlem</th><th>2-3-4 ağacındaki karşılığı</th></tr></thead>
+      <tbody>
+        <tr><td>Yeni düğümü kırmızı eklemek</td><td>Anahtarı mevcut düğüme eklemek</td></tr>
+        <tr><td>Ekleme Durum 1: renk değiştirme</td><td>Taşan 4-düğümü bölüp ortancayı yukarı göndermek</td></tr>
+        <tr><td>Ekleme Durum 2–3: döndürme</td><td>3-düğümü 4-düğüme çevirmek (yalnızca düzenleme)</td></tr>
+        <tr><td>Silmede kardeşten döndürme</td><td>Kardeşten ödünç almak</td></tr>
+        <tr><td>Silme Durum 2: kardeşi kırmızıya boyamak</td><td>Kardeşle birleştirmek</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= EKLEME ================= -->
+<section id="ekleme" class="section">
+  <h2><span class="num">3</span>Ekleme</h2>
+  <p class="intro">Anahtar normal BST gibi eklenir ve düğüm <b style="color:#dc2626">kırmızı</b> boyanır (siyah kuralını bozmamak için).
+    Ebeveyn de kırmızıysa kırmızı kuralı bozulur. Düzeltme, <b>amcanın</b> (ebeveynin kardeşi) rengine göre yapılır.
+    Son olarak kök her zaman siyaha boyanır.</p>
+  <div class="grid3 mb">
+    <div class="card"><span class="case-badge red">Durum 1</span><h3>Amca kırmızı</h3>
+      <p>Ebeveyn ve amca <b>siyaha</b>, büyükbaba <b>kırmızıya</b> boyanır. Döndürme yok. Büyükbabanın ebeveyni de kırmızıysa sorun yukarıda tekrarlanır.</p></div>
+    <div class="card"><span class="case-badge amber">Durum 2</span><h3>Amca siyah, üçgen</h3>
+      <p>Düğüm, ebeveyn ve büyükbaba bir zikzak oluşturur (ör. sağ çocuk, sol ebeveyn). Ebeveyn etrafında döndürülerek düz çizgiye, yani Durum 3'e çevrilir.</p></div>
+    <div class="card"><span class="case-badge">Durum 3</span><h3>Amca siyah, düz çizgi</h3>
+      <p>Büyükbaba etrafında ters yönde döndürülür; yeni alt ağaç kökü <b>siyaha</b>, eski büyükbaba <b>kırmızıya</b> boyanır. Düzeltme biter.</p></div>
+  </div>
+  <div class="legend">
+    <span style="--c:#f59e0b">ziyaret edilen / x</span><span style="--c:#2563eb">ebeveyn</span><span style="--c:#0d9488">amca / kardeş</span>
+    <span style="--c:#7c3aed">büyükbaba</span><span style="--c:#059669">yeni / bulunan</span>
+  </div>
+
+  <div class="example card" id="exIns1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>Durum 3: düz çizgi (10, 20, 30)</h3></div>
+    <p>30 eklenince 20 ile 30 art arda kırmızı olur. Amca (10'un sol çocuğu) NIL, yani siyah; 10–20–30 düz bir çizgi.
+      10 etrafında sola döndürülür ve renkler değiştirilir.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exIns2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Durum 2 → Durum 3: üçgen (10, 5, 8)</h3></div>
+    <p>8, sol ebeveyn 5'in sağ çocuğu olur: bir üçgen. Önce 5 etrafında sola döndürülerek çizgiye çevrilir, sonra 10 etrafında sağa döndürülür.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exIns3">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Durum 1: amca kırmızı (10, 5, 15, 1)</h3></div>
+    <p>1 eklenince ebeveyn 5 kırmızı, amca 15 de kırmızı. Döndürme yapılmaz; yalnızca renkler değişir. Büyükbaba kök olduğu için sonunda yeniden siyaha boyanır.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exIns4">
+    <div class="example-head"><span class="ex-no">Örnek 4</span><h3>Uzun dizi: 10, 20, 30, 15, 25, 5, 1, 40, 35, 50</h3></div>
+    <p>Üç durumun hepsi bir arada. Her adımda "amcanın rengi ne?" sorusunu sorarak hangi durumun uygulanacağını önceden tahmin etmeye çalışın.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<!-- ================= SİLME ================= -->
+<section id="silme" class="section">
+  <h2><span class="num">4</span>Silme</h2>
+  <p class="intro">Önce BST silmesi yapılır: iki çocuklu düğüm, <b>inorder ardılıyla</b> yer değiştirir; böylece fiilen silinen düğümün
+    en fazla bir çocuğu olur. Silinen düğüm <b>kırmızıysa</b> hiçbir kural bozulmaz. <b>Siyahsa</b> o yoldaki siyah sayısı bir azalır;
+    bunu telafi etmek için yerine geçen düğüme hayali bir "fazladan siyah" eklenir. Bu düğüme <b>çift siyah</b> denir ve dört durumla giderilir.</p>
+  <div class="grid4 mb">
+    <div class="card"><span class="case-badge red">Durum 1</span><h3>Kardeş kırmızı</h3><p>Kardeş siyaha, ebeveyn kırmızıya boyanır ve ebeveyn etrafında döndürülür. Kardeş artık siyahtır; Durum 2, 3 ya da 4'e geçilir.</p></div>
+    <div class="card"><span class="case-badge">Durum 2</span><h3>Kardeş siyah, çocukları siyah</h3><p>Kardeş kırmızıya boyanır; fazladan siyah ebeveyne çıkar. Ebeveyn kırmızıysa siyaha boyanır ve iş biter, değilse sorun yukarıda sürer.</p></div>
+    <div class="card"><span class="case-badge amber">Durum 3</span><h3>Yakın yeğen kırmızı</h3><p>Kardeşin yakın çocuğu kırmızı, uzak çocuğu siyahsa: kardeş etrafında döndürülüp renkler değiştirilir ve Durum 4'e çevrilir.</p></div>
+    <div class="card"><span class="case-badge teal">Durum 4</span><h3>Uzak yeğen kırmızı</h3><p>Kardeş ebeveynin rengini alır, ebeveyn ve uzak yeğen siyaha boyanır, ebeveyn etrafında döndürülür. Çift siyah gider; düzeltme biter.</p></div>
+  </div>
+  <div class="callout warn">Durumları ezberlemek yerine 2-3-4 karşılığını düşünün: kardeşin "fazla anahtarı" (kırmızı çocuğu) varsa
+    <b>ödünç al</b> (Durum 3–4, döndürme); yoksa <b>birleştir</b> (Durum 2, renk değiştirme). Durum 1 yalnızca kardeşi siyah yapmak için yapılan bir hazırlıktır.</div>
+
+  <div class="example card" id="exDel1">
+    <div class="example-head"><span class="ex-no">Örnek 5</span><h3>Kırmızı yaprak silmek: Sil(120)</h3></div>
+    <p>En kolay durum: silinen düğüm kırmızı. Hiçbir yoldaki siyah sayısı değişmez, düzeltme gerekmez.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel2">
+    <div class="example-head"><span class="ex-no">Örnek 6</span><h3>İki çocuklu düğüm: Sil(30)</h3></div>
+    <p>30'un iki çocuğu var. Yerine inorder ardılı 35 geçer ve fiilen 35'in eski düğümü silinir; o düğüm kırmızı olduğu için düzeltme gerekmez.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel3">
+    <div class="example-head"><span class="ex-no">Örnek 7</span><h3>Durum 4: uzak yeğen kırmızı: Sil(130)</h3></div>
+    <p>Siyah yaprak 130 silinir ve çift siyah oluşur. Kardeş 50 siyah, uzak çocuğu 10 kırmızı: tek döndürmeyle düzelir.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel4">
+    <div class="example-head"><span class="ex-no">Örnek 8</span><h3>Durum 3 → Durum 4: yakın yeğen kırmızı: Sil(60)</h3></div>
+    <p>Kardeş 190'ın yalnızca yakın çocuğu (170) kırmızı. Önce kardeş etrafında döndürülerek kırmızı yeğen uzak tarafa alınır, sonra Durum 4 uygulanır.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel5">
+    <div class="example-head"><span class="ex-no">Örnek 9</span><h3>Durum 2: kırmızı ebeveyn çift siyahı emer: Sil(10)</h3></div>
+    <p>Kardeş 30 ve çocukları siyah. Kardeş kırmızıya boyanır, fazladan siyah ebeveyn 20'ye çıkar; 20 kırmızı olduğu için siyaha boyanır ve iş biter.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel6">
+    <div class="example-head"><span class="ex-no">Örnek 10</span><h3>Durum 2: çift siyah köke kadar çıkar: Sil(65)</h3></div>
+    <p>Tüm düğümler siyah. Kardeş kırmızıya boyanır, çift siyah köke çıkar ve kökte sessizce yok olur. Ağacın siyah yüksekliği bir azalır.</p>
+    <div class="player"></div>
+  </div>
+
+  <div class="example card" id="exDel7">
+    <div class="example-head"><span class="ex-no">Örnek 11</span><h3>Durum 1 ile başlayan zincir: Sil(10)</h3></div>
+    <p>Kardeş 180 kırmızı. Önce Durum 1 ile kardeş siyah hâle getirilir; ardından yeni kardeşe göre Durum 3 ve Durum 4 uygulanır.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<!-- ================= SİMÜLATÖR ================= -->
+<section id="simulator" class="section">
+  <h2><span class="num">5</span>Simülatör</h2>
+  <p class="intro">Anahtar ekleyip silin: bir <b>sayı</b> (−999…999) ya da tek bir <b>harf</b> (A–Z). NIL yaprakları gösterebilir ve
+    her adımda ağacın <b>eşdeğer 2-3-4 ağacını</b> yan yana izleyebilirsiniz.</p>
+  <div class="card" id="sim"></div>
+</section>
+
+<!-- ================= ANALİZ ================= -->
+<section id="analiz" class="section">
+  <h2><span class="num">6</span>Karmaşıklık</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th>İşlem</th><th>Süre</th><th>En fazla döndürme</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>Arama</td><td class="good">O(log n)</td><td>0</td><td>Renkler aramayı etkilemez</td></tr>
+        <tr><td>Ekleme</td><td class="good">O(log n)</td><td>2</td><td>Durum 1 yukarı O(log n) kez tekrarlanabilir, ama yalnızca renk değiştirir</td></tr>
+        <tr><td>Silme</td><td class="good">O(log n)</td><td>3</td><td>Durum 2 yukarı tekrarlanabilir; Durum 4 düzeltmeyi bitirir</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th></th><th>AVL ağacı</th><th>Kırmızı-siyah ağaç</th></tr></thead>
+      <tbody>
+        <tr><td>Yükseklik sınırı</td><td class="good">≈ 1,44 log₂ n</td><td>≤ 2 log₂(n + 1)</td></tr>
+        <tr><td>Düğüm başına ek bilgi</td><td>Yükseklik ya da denge faktörü</td><td class="good">1 bit (renk)</td></tr>
+        <tr><td>Güncelleme maliyeti</td><td>Silmede O(log n) döndürme olabilir</td><td class="good">Ekleme ≤ 2, silme ≤ 3 döndürme</td></tr>
+        <tr><td>Tercih edildiği yer</td><td>Okuma ağırlıklı veriler</td><td>Kütüphaneler: TreeMap, std::map, Linux CFS</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="section">
+  <h2><span class="num">7</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Kırmızı-Siyah Ağaçlar</span><a href="../index.html">← Tüm ders notları</a></footer>
+
+<script src="../ortak/btree.js"></script>
+<script src="../ortak/rbtree.js"></script>
+<script src="../ortak/oynatici.js"></script>
+<script>
+(function () {
+  "use strict";
+  const RB = { type: "rb" };
+  const LONG = [10, 20, 30, 15, 25, 5, 1, 40, 35, 50];
+  const eq = RBTree.build(LONG);
+  VY.staticTree(document.getElementById("eqRB"), { tree: eq.snap(), marks: { n: {} } }, { view: "rb" });
+  VY.staticTree(document.getElementById("eq234"), { tree: rbTo234(eq.snap()), marks: { n: {}, k: {} } }, { label234: true });
+
+  const ins = (id, keys, intro) => VY.example(id, Object.assign({ intro, ops: keys.map(k => ["insert", k]) }, RB));
+  ins("exIns1", [10, 20, 30], "Boş kırmızı-siyah ağaç.");
+  ins("exIns2", [10, 5, 8], "Boş kırmızı-siyah ağaç.");
+  ins("exIns3", [10, 5, 15, 1], "Boş kırmızı-siyah ağaç.");
+  ins("exIns4", LONG, "Boş kırmızı-siyah ağaç. 10 anahtar sırayla eklenecek.");
+
+  const del = (id, build, k, pre) => VY.example(id, Object.assign({ build, pre, intro: `Başlangıç ağacı. ${k} silinecek.`, ops: [["remove", k]] }, RB));
+  del("exDel1", [40, 50, 80, 100, 120], 120);
+  del("exDel2", LONG, 30);
+  del("exDel3", [50, 130, 120, 10], 130);
+  del("exDel4", [70, 190, 60, 170], 60);
+  del("exDel5", [10, 20, 100, 30, 180, 150, 160, 200], 10);
+  del("exDel6", [65, 180, 195, 100], 65, [195]);
+  del("exDel7", [10, 200, 20, 180, 150, 30], 10);
+
+  VY.Simulator(document.getElementById("sim"), { type: "rb", nilOpt: true, view234Opt: true, start: LONG,
+    startMsg: "Hazır: Örnek 4'teki ağaç. Bir anahtar yazıp <b>Ekle</b>'ye basın." });
+
+  VY.heroLoop(document.getElementById("hero"), () => RBTree.build([20, 10, 30, 5, 15, 25, 40]), { view: "rb" }, t => {
+    const ks = t.keys();
+    if (ks.length > 14) return ["remove", ks[Math.floor(Math.random() * ks.length)]];
+    if (ks.length < 5 || Math.random() < 0.6) { let k; do { k = 1 + Math.floor(Math.random() * 60); } while (ks.includes(k)); return ["insert", k]; }
+    return ["remove", ks[Math.floor(Math.random() * ks.length)]];
+  });
+
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "Yeni eklenen düğüm neden kırmızı boyanır?", opts: ["Kökü korumak için", "Siyah yüksekliği bozmamak için", "Daha az bellek için", "Arama hızı için"], a: 1, why: "Kırmızı düğüm hiçbir yoldaki siyah sayısını değiştirmez; bozulabilecek tek kural kırmızı kuralıdır ve o yerel olarak düzeltilir." },
+    { q: "Eklemede ebeveyn ve amca kırmızıysa ne yapılır?", opts: ["Tek döndürme", "Çift döndürme", "Ebeveyn ve amca siyaha, büyükbaba kırmızıya boyanır", "Hiçbir şey"], a: 2, why: "Durum 1: yalnızca renk değiştirilir; 2-3-4 karşılığı 4-düğümü bölmektir." },
+    { q: "Siyah bir yaprak silindiğinde ortaya çıkan soruna ne ad verilir?", opts: ["Çift kırmızı", "Çift siyah", "Taşma", "Döngü"], a: 1, why: "Yoldan bir siyah eksilir; bunu telafi etmek için yerine geçen düğüm 'çift siyah' sayılır." },
+    { q: "Silmede kardeş siyah ve uzak yeğen kırmızıysa hangi durum uygulanır?", opts: ["Durum 1", "Durum 2", "Durum 3", "Durum 4"], a: 3, why: "Durum 4: tek döndürme ve renk değişimiyle çift siyah giderilir; düzeltme biter." },
+    { q: "Siyah düğümü iki kırmızı çocuğuyla birlikte düşünürsek 2-3-4 ağacında hangi düğüme karşılık gelir?", opts: ["2-düğüm", "3-düğüm", "4-düğüm", "Yaprak"], a: 2, why: "Siyah + 2 kırmızı = 3 anahtar = 4-düğüm." },
+    { q: "n anahtarlı bir kırmızı-siyah ağacın yüksekliği için hangisi doğrudur?", opts: ["h ≤ log₂ n", "h ≤ 2 log₂(n + 1)", "h ≤ n/2", "h = n"], a: 1, why: "En uzun yol, siyah yüksekliğin en fazla iki katı olabilir." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../ortak/portal-link.js" defer></script>
+</body>
+</html>

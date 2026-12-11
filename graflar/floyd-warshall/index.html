@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floyd-Warshall Algoritması — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Floyd-Warshall tüm çiftler arası en kısa yol algoritması: dinamik programlama, k ara düğümü, mesafe matrisi ve yol geri kurma; animasyonlu örnekler.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#0d9488;--accent2:#2563eb">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">FW</span>FW Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Floyd-Warshall Algoritması</h1>
+    <p class="sub">Tüm düğüm çiftleri arasındaki en kısa yollar, tek bir matrisle</p>
+    <p>Floyd-Warshall bir <b>dinamik programlama</b> algoritmasıdır. Düğümleri sırayla <b>ara durak</b> olarak dener: "i'den j'ye giderken k'ya uğramak yolu kısaltır mı?" Üç iç içe döngüden ibaret kısa bir koddur, negatif kenarlarla çalışır ve köşegene bakarak negatif döngüleri de yakalar.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>k ara düğümü ve tek satırlık güncelleme</h2>
+  <div class="grid2 mb">
+    <div class="pseudo"><span class="f">FLOYD-WARSHALL</span>(G):
+  D ← komşuluk matrisi (köşegen 0, kenar yoksa ∞)
+  <span class="k">for</span> k ← 1..V:                 <span class="c">// ara durak</span>
+    <span class="k">for</span> i ← 1..V:
+      <span class="k">for</span> j ← 1..V:
+        <span class="k">if</span> D[i][k] + D[k][j] &lt; D[i][j]:
+          D[i][j] ← D[i][k] + D[k][j]
+          sonraki[i][j] ← sonraki[i][k]
+  <span class="k">if</span> herhangi bir D[i][i] &lt; 0:
+    <span class="k">return</span> "negatif döngü var"</div>
+    <div class="card"><h3><span class="ic">✓</span>Dinamik programlama bakışı</h3>
+      <ol class="rule-list">
+        <li>D<sup>(k)</sup>[i][j]: yalnızca ilk k düğümü ara durak olarak kullanan en kısa i → j yolu.</li>
+        <li>k'ya uğrayan en iyi yol, i → k ve k → j parçalarından oluşur; ikisi de D<sup>(k−1)</sup>'de hazırdır.</li>
+        <li>k. turda yalnızca <b>k satırı ve k sütunu</b> okunur; bu yüzden tek bir matris yerinde güncellenebilir.</li>
+        <li>Yolun kendisi için "sonraki" matrisi tutulur ve i'den j'ye adım adım izlenir.</li>
+      </ol></div>
+  </div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#f59e0b">ara düğüm k</span><span style="--c:#2563eb">kaynak i</span><span style="--c:#db2777">hedef j</span><span style="--c:#16a34a">güncellenen hücre</span><span style="--c:#6366f1">k satırı/sütunu</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>4 düğümlü yönlü graf</h3></div>
+    <p>Matristeki her güncelleme ayrı bir adımdır. Mavi hücreler kullanılan D[i][k] ve D[k][j], yeşil hücre güncellenen D[i][j]'dir. Sonunda en uzun en kısa yol pembe çizilir.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Negatif kenarlı graf</h3></div>
+    <p>A→C (−2) ve D→B (−1) negatif, ama negatif döngü yok (B→C→D→B döngüsünün toplamı 3 + 2 − 1 = 4). A'dan B'ye doğrudan kenar olmadığı hâlde sonunda D[A][B] = −1 çıkar: A → C → D → B. Köşegenin 0 kaldığına dikkat edin.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex3">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Yönsüz ağırlıklı graf</h3></div>
+    <p>Yönsüz grafta her kenar iki yönlüdür, bu yüzden matris simetrik başlar ve simetrik kalır. Sonuç, her düğümden Dijkstra çalıştırmakla aynıdır.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Bir graf seçin ya da rastgele üretin (negatif kenarlar olabilir). Matrisin her k turunda nasıl değiştiğini izleyin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th>Tüm çiftler için yöntem</th><th>Süre</th><th>Negatif kenar</th><th>Ne zaman?</th></tr></thead>
+      <tbody>
+        <tr><td>Floyd-Warshall</td><td>O(V³)</td><td class="good">Evet</td><td>Yoğun ya da küçük graflar; kodu çok kısa</td></tr>
+        <tr><td>V kez Dijkstra</td><td>O(V (V + E) log V)</td><td class="bad">Hayır</td><td>Seyrek, negatifsiz graflar</td></tr>
+        <tr><td>V kez Bellman-Ford</td><td>O(V² E)</td><td class="good">Evet</td><td>Neredeyse hiçbir zaman</td></tr>
+        <tr><td><a href="../johnson/index.html">Johnson</a></td><td>O(V E log V)</td><td class="good">Evet</td><td>Seyrek, negatif kenarlı graflar</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">Bellek O(V²)'dir. Aynı üçlü döngü, "i'den j'ye ulaşılabilir mi?" sorusu için <b>geçişli kapanış</b> (Warshall algoritması) olarak da kullanılır: toplama yerine VEYA, karşılaştırma yerine VE.</div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="floyd-warshall" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Floyd-Warshall Algoritması</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const A = G({ nodes: "A 0 0, B 3.2 0, C 3.2 2.8, D 0 2.8", edges: "A B 3, A D 7, B A 8, B C 2, C A 5, C D 1, D A 2", directed: true });
+  const N = G({ nodes: "A 0 1.4, B 2.2 0, C 2.2 2.8, D 4.4 1.4", edges: "A C -2, B A 4, B C 3, C D 2, D B -1", directed: true });
+  const U = G({ nodes: "A 0 1.6, B 1.8 0, C 1.8 3.2, D 3.8 0, E 3.8 3.2", edges: "A B 4, A C 2, B C 1, B D 5, C E 10, D E 2" });
+  GR.example("ex1", { graph: A, algo: "floydWarshall" });
+  GR.example("ex2", { graph: N, algo: "floydWarshall" });
+  GR.example("ex3", { graph: U, algo: "floydWarshall" });
+  GR.hero(document.getElementById("hero"), { graph: A, algo: "floydWarshall" });
+  GR.lab(document.getElementById("lab"), { algo: "floydWarshall", kind: "neg", presets: [{ name: "4 düğümlü yönlü graf", graph: A }, { name: "Negatif kenarlı graf", graph: N }, { name: "Yönsüz graf", graph: U }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "Floyd-Warshall'ın süresi nedir?", opts: ["O(V²)", "O(V³)", "O(V · E)", "O(E log V)"], a: 1, why: "k, i ve j üzerinden üç iç içe döngü." },
+    { q: "D[i][k] = 3, D[k][j] = 4, D[i][j] = 9 ise güncellemeden sonra D[i][j] kaçtır?", opts: ["9", "7", "4", "3"], a: 1, why: "3 + 4 = 7 < 9 → D[i][j] = 7." },
+    { q: "Algoritma sonunda D[i][i] < 0 ise ne anlaşılır?", opts: ["i bağlı değil", "i bir negatif döngü üzerinde", "Matris yanlış başlatılmış", "i'nin derecesi 0"], a: 1, why: "i'den kendisine negatif uzunlukta bir yol, i'den geçen negatif bir döngüdür." },
+    { q: "Floyd-Warshall hangi tasarım tekniğinin örneğidir?", opts: ["Açgözlü", "Böl ve yönet", "Dinamik programlama", "Geri izleme"], a: 2, why: "D⁽ᵏ⁾, daha küçük alt problemlerin (D⁽ᵏ⁻¹⁾) sonuçlarından hesaplanır." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

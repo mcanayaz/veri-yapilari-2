@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellman-Ford Algoritması — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Bellman-Ford en kısa yol algoritması: negatif ağırlıklar, V−1 tur gevşetme, erken durma ve negatif döngü tespiti; animasyonlu örnekler.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#ea580c;--accent2:#dc2626">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">BF</span>BF Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Bellman-Ford Algoritması</h1>
+    <p class="sub">Negatif ağırlıklara izin veren, negatif döngüleri yakalayan en kısa yol</p>
+    <p>Bellman-Ford akıllı bir seçim yapmaz; bunun yerine <b>tüm kenarları</b> V − 1 tur boyunca tekrar tekrar gevşetir. Daha yavaştır, ama negatif ağırlıklarla doğru çalışır ve bir tur daha denendiğinde hâlâ kısalan bir yol varsa <b>negatif döngüyü</b> raporlar. Mesafe vektörü yönlendirme protokolleri (RIP) bu fikre dayanır.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Neden V − 1 tur yeter?</h2>
+  <div class="grid2 mb">
+    <div class="pseudo"><span class="f">BELLMAN-FORD</span>(G, s):
+  <span class="k">her</span> v için: d[v] ← ∞;  d[s] ← 0
+  <span class="k">tekrarla</span> V − 1 kez:
+    <span class="k">for</span> her (u, v, w) kenarı:
+      <span class="k">if</span> d[u] + w &lt; d[v]:
+        d[v] ← d[u] + w;  önceki[v] ← u
+    <span class="k">if</span> bu turda değişiklik yoksa: dur
+  <span class="k">for</span> her (u, v, w) kenarı:           <span class="c">// kontrol turu</span>
+    <span class="k">if</span> d[u] + w &lt; d[v]:
+      <span class="k">return</span> "negatif döngü var"</div>
+    <div class="card"><h3><span class="ic">✓</span>Ana fikir</h3>
+      <ol class="rule-list">
+        <li>Negatif döngü yoksa her en kısa yol en fazla <b>V − 1 kenar</b> içerir (düğüm tekrar etmez).</li>
+        <li><b>i. turun sonunda</b>, en fazla i kenarlı tüm en kısa yollar doğru hesaplanmıştır.</li>
+        <li>Kenar sırası sonucu değiştirmez, yalnızca kaç turda yakınsadığını değiştirir.</li>
+        <li>V − 1 turdan sonra hâlâ gevşeyen bir kenar varsa, sonsuza kadar kısalabilen bir yol, yani <b>negatif döngü</b> vardır.</li>
+      </ol></div>
+  </div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#f59e0b">işlenen düğüm</span><span style="--c:#3b82f6">kuyrukta / aday</span><span style="--c:#059669">tamamlanan</span><span style="--c:var(--accent)">en kısa yollar ağacı</span><span style="--c:#f59e0b">denenen kenar</span><span style="--c:#dc2626">negatif döngü</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>Bellman-Ford(S): negatif kenarlı graf</h3></div>
+    <p>Kırmızı ağırlıklar negatiftir. Her turda tüm kenarlar aynı sırayla denenir. T'nin mesafesi önce 6, sonra X üzerinden 2 olur; bu değişiklik bir sonraki turda Z'ye yayılır.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Dijkstra neden yetmez?</h3></div>
+    <p>A→B kesinleştikten sonra C→B (−2) kenarı daha kısa bir yol açar, ama Dijkstra kesinleşmiş B'ye geri dönmez ve d(B) = 2 der. Doğrusu 1'dir: Örnek 3'te Bellman-Ford bunu buluyor.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex3">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Aynı graf, Bellman-Ford ile</h3></div>
+    <p>Tüm kenarlar tekrar tekrar denendiği için C→B kenarı d(B)'yi 1'e düzeltir. İkinci turda hiçbir şey değişmez ve algoritma erken durur.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex4">
+    <div class="example-head"><span class="ex-no">Örnek 4</span><h3>Negatif döngü tespiti</h3></div>
+    <p>A → B → C → A döngüsünün toplamı −1'dir; bu döngü etrafında dönülerek yol istendiği kadar kısaltılabilir. Kontrol turunda bir kenar hâlâ gevşer ve döngü kırmızıyla işaretlenir.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Rastgele graflar negatif ağırlık içerebilir (döngü oluşturmayacak biçimde). Başlangıç düğümünü değiştirip turların nasıl yakınsadığını izleyin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th></th><th>Dijkstra</th><th>Bellman-Ford</th></tr></thead>
+      <tbody>
+        <tr><td>Süre</td><td class="good">O((V + E) log V)</td><td>O(V · E)</td></tr>
+        <tr><td>Negatif ağırlık</td><td class="bad">Hayır</td><td class="good">Evet</td></tr>
+        <tr><td>Negatif döngü tespiti</td><td class="bad">Hayır</td><td class="good">Evet</td></tr>
+        <tr><td>Dağıtık çalışma</td><td>Zor</td><td class="good">Kolay (her düğüm yalnızca komşularını bilir)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="bellman-ford" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Bellman-Ford Algoritması</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const B = G({ nodes: "S 0 1.6, T 2.2 0, X 4.6 0, Y 2.2 3.2, Z 4.6 3.2", edges: "T X 5, T Y 8, T Z -4, X T -2, Y X -3, Y Z 9, Z X 7, Z S 2, S T 6, S Y 7", directed: true });
+  const N = G({ nodes: "A 0 1.2, B 2 0, C 2 2.4", edges: "A B 2, A C 3, C B -2", directed: true });
+  const C = G({ nodes: "A 0 1.2, B 2 0, C 2 2.4, D 4 0", edges: "A B 1, B C -3, C A 1, B D 2", directed: true });
+  GR.example("ex1", { graph: B, algo: "bellmanFord", opts: { start: "S" } });
+  GR.example("ex2", { graph: N, algo: "dijkstra", opts: { start: "A" } });
+  GR.example("ex3", { graph: N, algo: "bellmanFord", opts: { start: "A" } });
+  GR.example("ex4", { graph: C, algo: "bellmanFord", opts: { start: "A" } });
+  GR.hero(document.getElementById("hero"), { graph: B, algo: "bellmanFord", opts: { start: "S" } });
+  GR.lab(document.getElementById("lab"), { algo: "bellmanFord", start: true, kind: "neg", presets: [{ name: "5 düğümlü negatif kenarlı graf", graph: B, start: "S" }, { name: "Negatif döngülü graf", graph: C, start: "A" }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "6 düğümlü bir grafta Bellman-Ford en fazla kaç tur gevşetme yapar (kontrol turu hariç)?", opts: ["5", "6", "E", "36"], a: 0, why: "En kısa yollar en fazla V − 1 = 5 kenar içerir." },
+    { q: "V − 1 turdan sonra bir kenar hâlâ gevşiyorsa ne anlaşılır?", opts: ["Graf bağlı değil", "Negatif döngü var", "Sonuç doğru", "Kenar sırası yanlış"], a: 1, why: "Negatif döngü yoksa V − 1 turdan sonra hiçbir mesafe değişemez." },
+    { q: "Bellman-Ford'un süresi nedir?", opts: ["O(V + E)", "O(E log V)", "O(V · E)", "O(V³)"], a: 2, why: "En fazla V − 1 tur, her turda E kenar." },
+    { q: "Bir turda hiçbir mesafe değişmezse ne yapılabilir?", opts: ["Baştan başlanır", "Algoritma erken durur", "Kenarlar ters çevrilir", "Hiçbir şey"], a: 1, why: "Bundan sonraki turlar da aynı tabloyu üretir; sonuç kesindir." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

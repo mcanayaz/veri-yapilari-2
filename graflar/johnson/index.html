@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johnson Algoritması — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Johnson tüm çiftler arası en kısa yol algoritması: q düğümü, Bellman-Ford ile potansiyel, yeniden ağırlıklandırma ve her düğümden Dijkstra; animasyonlu örnekler.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#9333ea;--accent2:#0d9488">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">Jn</span>Johnson Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Johnson Algoritması</h1>
+    <p class="sub">Negatif kenarlı seyrek graflarda tüm çiftler arası en kısa yollar</p>
+    <p>Johnson iki algoritmayı birleştirir: önce <b>Bellman-Ford</b> ile her düğüme bir potansiyel h(v) hesaplar, sonra kenarları <b>w'(u,v) = w(u,v) + h(u) − h(v)</b> ile yeniden ağırlıklandırarak hepsini negatif olmayan hâle getirir. Artık her düğümden hızlı <b>Dijkstra</b> çalıştırılabilir.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Dört adımda Johnson</h2>
+  <div class="grid4 mb">
+    <div class="card"><span class="case-badge">Adım 1</span><h3>q düğümü ekle</h3><p>Yeni bir q düğümü ve q'dan her düğüme 0 ağırlıklı kenar eklenir. Böylece her düğüme q'dan ulaşılabilir.</p></div>
+    <div class="card"><span class="case-badge amber">Adım 2</span><h3>Bellman-Ford(q)</h3><p>h(v) = q'dan v'ye en kısa yol. Negatif döngü varsa burada yakalanır ve algoritma durur.</p></div>
+    <div class="card"><span class="case-badge teal">Adım 3</span><h3>Yeniden ağırlıklandır</h3><p>w'(u,v) = w(u,v) + h(u) − h(v) ≥ 0. Üçgen eşitsizliği h(v) ≤ h(u) + w(u,v) bunu garanti eder.</p></div>
+    <div class="card"><span class="case-badge pink">Adım 4</span><h3>V kez Dijkstra</h3><p>Her s için w' ile Dijkstra; gerçek mesafe d(s,v) = d'(s,v) − h(s) + h(v).</p></div>
+  </div>
+  <div class="grid2 mb">
+    <div class="card"><h3><span class="ic">✓</span>Neden en kısa yollar değişmez?</h3>
+      <p>s'den t'ye herhangi bir yolu düşünün: s → v₁ → v₂ → … → t. Yeni ağırlıkların toplamında aradaki h değerleri birbirini götürür (teleskop toplam):</p>
+      <div class="formula">w'(yol) = w(yol) + h(s) − h(t)</div>
+      <p>s ve t sabitken her yola aynı sabit eklenir; yani en kısa yol yine en kısa yoldur.</p></div>
+    <div class="callout info" style="align-self:start"><b>Neden Floyd-Warshall değil?</b> Floyd-Warshall her zaman O(V³) sürer. Johnson ise O(V·E log V) sürer; kenar sayısı V²'den çok küçük olan seyrek graflarda (yol ağları, bağımlılık graflarında) belirgin biçimde hızlıdır.</div>
+  </div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#7c3aed">q / kaynak düğüm</span><span style="--c:#f59e0b">işlenen kenar</span><span style="--c:var(--accent)">kaynağın en kısa yollar ağacı</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>5 düğümlü negatif kenarlı graf</h3></div>
+    <p>Önce q eklenir ve Bellman-Ford h değerlerini bulur. Ardından her kenar yeniden ağırlıklandırılır (negatifler kaybolur) ve her düğümden Dijkstra çalıştırılır. Alt tablo gerçek mesafeleri satır satır doldurur.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Küçük örnek: 4 düğüm</h3></div>
+    <p>Daha kısa bir örnek: B→C (−3) ve A→D (−1) negatif. Yeniden ağırlıklandırmadan sonra tüm kenarların ≥ 0 olduğuna dikkat edin.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex3">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Negatif döngü varsa</h3></div>
+    <p>Bellman-Ford adımında değişiklikler V. turda da sürer; Johnson negatif döngüyü raporlar ve durur.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Rastgele üretilen graflar negatif kenar içerebilir ama negatif döngü içermez. Her yeni grafta h değerlerinin ve yeni ağırlıkların nasıl değiştiğini izleyin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th>Aşama</th><th>Süre</th></tr></thead>
+      <tbody>
+        <tr><td>q eklemek</td><td>O(V)</td></tr>
+        <tr><td>Bellman-Ford(q)</td><td>O(V · E)</td></tr>
+        <tr><td>Yeniden ağırlıklandırma</td><td>O(E)</td></tr>
+        <tr><td>V kez Dijkstra (ikili yığın)</td><td>O(V (V + E) log V)</td></tr>
+        <tr><td><b>Toplam</b></td><td class="good"><b>O(V E log V)</b> (seyrek graflarda ≈ O(V² log V))</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="johnson" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Johnson Algoritması</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const J = G({ nodes: "A 2.2 0, B 4.4 1.3, C 3.6 3.4, D 0.8 3.4, E 0 1.3", edges: "A B 3, A C 8, A E -4, B D 1, B E 7, C B 4, D A 2, D C -5, E D 6", directed: true });
+  const S = G({ nodes: "A 0 1.3, B 2 0, C 2 2.6, D 4 1.3", edges: "A B 1, B C -3, A C 2, C D 2, D B 2, A D -1", directed: true });
+  const C = G({ nodes: "A 0 1.2, B 2 0, C 2 2.4", edges: "A B 1, B C -3, C A 1", directed: true });
+  GR.example("ex1", { graph: J, algo: "johnson" });
+  GR.example("ex2", { graph: S, algo: "johnson" });
+  GR.example("ex3", { graph: C, algo: "johnson" });
+  GR.hero(document.getElementById("hero"), { graph: S, algo: "johnson" });
+  GR.lab(document.getElementById("lab"), { algo: "johnson", kind: "neg", presets: [{ name: "5 düğümlü graf", graph: J }, { name: "4 düğümlü graf", graph: S }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "Johnson'da q düğümü neden eklenir?", opts: ["Grafı bağlı yapmak ve tüm düğümlere h hesaplamak için", "Dijkstra'yı hızlandırmak için", "Döngüleri silmek için", "Matris oluşturmak için"], a: 0, why: "q'dan her düğüme 0'lık kenar olduğu için Bellman-Ford tüm düğümler için sonlu h(v) üretir." },
+    { q: "w(u,v) = −4, h(u) = 0, h(v) = −4 ise w'(u,v) kaçtır?", opts: ["−8", "−4", "0", "4"], a: 2, why: "−4 + 0 − (−4) = 0." },
+    { q: "Gerçek mesafe d(s,v), d'(s,v)'den nasıl elde edilir?", opts: ["d' + h(s) − h(v)", "d' − h(s) + h(v)", "d' · h(v)", "d' − h(v)"], a: 1, why: "w'(yol) = w(yol) + h(s) − h(v) olduğundan geri çevirmek için h(s) çıkarılır, h(v) eklenir." },
+    { q: "Johnson hangi graflarda Floyd-Warshall'dan üstündür?", opts: ["Yoğun graflarda", "Seyrek graflarda", "Ağırlıksız graflarda", "Ağaçlarda değil"], a: 1, why: "O(V E log V), E ≪ V² olduğunda O(V³)'ten küçüktür." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

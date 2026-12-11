@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graf Yapısı ve Gösterimi — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Graf kavramları (düğüm, kenar, derece, yol, döngü) ve komşuluk matrisi ile komşuluk listesi gösterimlerinin animasyonlu anlatımı.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#2563eb;--accent2:#7c3aed">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">G</span>Graf Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Graf Yapısı ve Gösterimi</h1>
+    <p class="sub">Düğümler, kenarlar ve bunları bellekte tutmanın iki yolu</p>
+    <p>Bir <b>graf</b> G = (V, E), düğümlerden (V) ve bu düğümleri birbirine bağlayan kenarlardan (E) oluşur. Yol haritaları, sosyal ağlar, web sayfaları ve devre şemaları hep graftır. Bu bölümde temel kavramları ve grafı bilgisayarda saklamanın iki standart yolunu öğreneceksiniz: <b>komşuluk matrisi</b> ve <b>komşuluk listesi</b>.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Temel kavramlar</h2>
+  <p class="intro">Graf algoritmalarının hepsi aynı küçük sözlüğü kullanır. Aşağıdaki kavramlar sonraki bölümlerde sürekli geçecek.</p>
+  <div class="grid4 mb">
+    <div class="card"><span class="case-badge">Yönsüz / Yönlü</span><h3>Kenarın yönü</h3><p>Yönsüz grafta A–B kenarı iki yönde de kullanılır (arkadaşlık). Yönlü grafta A→B yalnızca A'dan B'ye gider (takip etmek, tek yönlü yol).</p></div>
+    <div class="card"><span class="case-badge teal">Ağırlıklı</span><h3>Kenarın maliyeti</h3><p>Her kenarın bir sayısı vardır: mesafe, süre, ücret, kapasite. Ağırlıksız grafta her kenar 1 sayılır.</p></div>
+    <div class="card"><span class="case-badge amber">Derece</span><h3>Kaç kenar değiyor?</h3><p>Yönsüz grafta düğüme değen kenar sayısı. Yönlü grafta <b>giriş</b> ve <b>çıkış</b> derecesi ayrı sayılır. Dereceler toplamı = 2|E|.</p></div>
+    <div class="card"><span class="case-badge pink">Yol ve döngü</span><h3>Kenar dizileri</h3><p><b>Yol</b>, art arda kenarlarla bir düğümden diğerine gitmektir. Başladığı yere dönen yola <b>döngü</b> denir.</p></div>
+  </div>
+  <div class="card mb">
+    <h3><span class="ic">✓</span>Sık geçen graf türleri</h3>
+    <ol class="rule-list">
+      <li><b>Bağlı graf:</b> her düğüm çiftinin arasında bir yol vardır. Değilse graf birden çok <b>bileşenden</b> oluşur.</li>
+      <li><b>Ağaç:</b> bağlı ve döngüsüz graf. n düğümlü bir ağacın tam olarak n − 1 kenarı vardır. Kruskal, Prim ve Sollin bu yapıyı arar.</li>
+      <li><b>Tam graf (Kₙ):</b> her düğüm çifti arasında kenar vardır; n(n − 1)/2 kenar. Kenar sayısı V²'ye yakınsa graf <b>yoğun</b>, V'ye yakınsa <b>seyrek</b> sayılır.</li>
+      <li><b>İki parçalı graf:</b> düğümler iki gruba ayrılabilir ve her kenar iki grup arasındadır. Tam olarak 2 renkle boyanabilen graflardır.</li>
+    </ol>
+  </div>
+  <div class="grid2 mb">
+    <div class="card"><span class="case-badge">Komşuluk matrisi</span><h3>V × V tablo</h3><p>M[u][v] = 1 (ya da ağırlık) ise u'dan v'ye kenar vardır. "u ile v komşu mu?" sorusu <b>O(1)</b>'de yanıtlanır, ama her zaman <b>V²</b> hücre yer kaplar. Yönsüz grafta matris köşegene göre simetriktir.</p></div>
+    <div class="card"><span class="case-badge teal">Komşuluk listesi</span><h3>Her düğüme bir liste</h3><p>Her düğüm yalnızca kendi komşularını saklar. Toplam bellek <b>V + E</b>'dir; bir düğümün komşularını gezmek derecesi kadar sürer. Seyrek graflarda (yol ağları, sosyal ağlar) standart seçimdir.</p></div>
+  </div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#f59e0b">eklenen kenar</span><span style="--c:var(--accent)">işlenmiş kenar</span><span style="--c:#16a34a">matriste değişen hücre</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>Yönsüz, ağırlıksız graf</h3></div>
+    <p>Her kenar matriste <b>iki</b> hücreyi doldurur ve iki listeye birden yazılır. Sonunda matrisin köşegene göre simetrik olduğuna ve dereceler toplamının kenar sayısının iki katı olduğuna dikkat edin.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Yönlü, ağırlıklı graf</h3></div>
+    <p>Bu kez her kenar yalnızca <b>bir</b> hücreye ağırlığıyla yazılır; matris simetrik değildir. Etiketler giriş (↓) ve çıkış (↑) dereceleridir.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Hazır graflardan birini seçin ya da rastgele bir graf üretin; matrisin ve listelerin kenar kenar nasıl dolduğunu izleyin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>İşlem</th><th>Komşuluk matrisi</th><th>Komşuluk listesi</th></tr></thead>
+      <tbody>
+        <tr><td>Bellek</td><td>O(V²)</td><td class="good">O(V + E)</td></tr>
+        <tr><td>u–v kenarı var mı?</td><td class="good">O(1)</td><td>O(derece(u))</td></tr>
+        <tr><td>u'nun tüm komşularını gez</td><td>O(V)</td><td class="good">O(derece(u))</td></tr>
+        <tr><td>Kenar ekle</td><td class="good">O(1)</td><td class="good">O(1)</td></tr>
+        <tr><td>Tüm kenarları gez</td><td>O(V²)</td><td class="good">O(V + E)</td></tr>
+        <tr><td>Ne zaman?</td><td>Yoğun graflar, Floyd-Warshall</td><td>Seyrek graflar, BFS, DFS, Dijkstra, Prim</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="graf-yapisi" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Graf Yapısı ve Gösterimi</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const U = G({ nodes: "A 0 1.2, B 1.8 0, C 1.8 2.4, D 3.6 0, E 3.6 2.4", edges: "A B, A C, B C, B D, C E, D E" });
+  const D = G({ nodes: "A 0 1.2, B 1.8 0, C 1.8 2.4, D 3.6 1.2", edges: "A B 4, A C 1, C B 2, B D 5, C D 8, D A 3", directed: true });
+  GR.example("ex1", { graph: U, algo: "representation" });
+  GR.example("ex2", { graph: D, algo: "representation" });
+  GR.hero(document.getElementById("hero"), { graph: U, algo: "representation" });
+  GR.lab(document.getElementById("lab"), { algo: "representation", kind: "pos", presets: [{ name: "Yönsüz, ağırlıksız", graph: U }, { name: "Yönlü, ağırlıklı", graph: D }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "7 düğümlü yönsüz bir grafta dereceler toplamı 18 ise kaç kenar vardır?", opts: ["7", "9", "18", "36"], a: 1, why: "Her kenar iki düğümün derecesini birer artırır: dereceler toplamı = 2|E| → |E| = 9." },
+    { q: "1000 düğümlü, 3000 kenarlı bir yol ağı için hangi gösterim uygundur?", opts: ["Komşuluk matrisi", "Komşuluk listesi", "İkisi de aynı", "Hiçbiri"], a: 1, why: "Graf seyrek: matris 1.000.000 hücre, liste yaklaşık 1000 + 2·3000 öğe tutar." },
+    { q: "Yönsüz bir grafın komşuluk matrisinin hangi özelliği vardır?", opts: ["Köşegeni hep 1'dir", "Köşegene göre simetriktir", "Üst üçgeni boştur", "Her satırda tek 1 vardır"], a: 1, why: "u–v kenarı hem M[u][v] hem M[v][u] hücresine yazılır." },
+    { q: "n düğümlü bir ağacın kaç kenarı vardır?", opts: ["n", "n − 1", "n + 1", "n(n − 1)/2"], a: 1, why: "Ağaç bağlı ve döngüsüzdür; bu ancak tam n − 1 kenarla mümkündür." },
+    { q: "\"u ile v komşu mu?\" sorusu komşuluk matrisinde ne kadar sürer?", opts: ["O(1)", "O(log V)", "O(V)", "O(E)"], a: 0, why: "Tek bir hücreye bakmak yeterlidir." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>

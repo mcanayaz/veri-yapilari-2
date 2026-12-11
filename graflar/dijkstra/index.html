@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dijkstra Algoritması — Graflar (Etkileşimli Ders)</title>
+<meta name="description" content="Dijkstra en kısa yol algoritması: gevşetme, öncelik kuyruğu, en kısa yollar ağacı ve negatif ağırlık sınırlaması; animasyonlu örnekler.">
+<link rel="stylesheet" href="../../ortak/ders.css">
+<link rel="stylesheet" href="../../ortak/graf.css">
+</head>
+<body style="--accent:#2563eb;--accent2:#0d9488">
+
+<nav class="topnav">
+  <a class="brand" href="#top"><span class="dot">Dj</span>Dijkstra Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a><a href="#ornekler">Örnekler</a><a href="#deneme">Deneme alanı</a><a href="#analiz">Analiz</a><a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Veri Yapıları 2 · Graflar</div>
+    <h1>Dijkstra Algoritması</h1>
+    <p class="sub">Tek kaynaktan, negatif olmayan ağırlıklarla en kısa yollar</p>
+    <p>Dijkstra, başlangıçtan uzaklıkları bir <b>dalga</b> gibi genişletir: her adımda kesinleşmemiş düğümler içinde en yakın olanı seçer, onu kesinleştirir ve komşularının mesafelerini <b>gevşetir</b>. Navigasyon uygulamalarının ve ağ yönlendirme protokollerinin (OSPF) temelidir.</p>
+    <div class="cta"><a class="btn primary" href="#fikir">Derse Başla ↓</a><a class="btn ghost" href="#deneme">Deneme Alanına Git</a></div>
+  </div>
+  <div class="card"><div id="hero"></div></div>
+</header>
+
+<section id="fikir" class="section">
+  <h2><span class="num">1</span>Gevşetme ve açgözlü seçim</h2>
+  <div class="grid2 mb">
+    <div class="pseudo"><span class="f">DIJKSTRA</span>(G, s):
+  <span class="k">her</span> v için: d[v] ← ∞;  d[s] ← 0
+  PQ ← tüm düğümler (anahtar d)
+  <span class="k">while</span> PQ boş değil:
+    u ← PQ.en_küçüğü_çıkar()      <span class="c">// artık kesin</span>
+    <span class="k">for</span> her (u, v, w) kenarı:
+      <span class="k">if</span> d[u] + w &lt; d[v]:          <span class="c">// gevşetme</span>
+        d[v] ← d[u] + w
+        önceki[v] ← u
+        PQ.azalt(v, d[v])</div>
+    <div class="card"><h3><span class="ic">✓</span>Neden doğru çalışır?</h3>
+      <ol class="rule-list">
+        <li><b>Gevşetme:</b> u üzerinden v'ye gitmek bilinen yoldan kısaysa d[v] güncellenir.</li>
+        <li>PQ'dan çıkan en küçük d değeri artık değişemez: başka her yol daha büyük bir düğümden geçmek zorundadır.</li>
+        <li>Bu akıl yürütme ancak <b>ağırlıklar negatif değilse</b> geçerlidir. Negatif kenarla daha sonra bulunan bir yol, kesinleşmiş bir değeri küçültebilir.</li>
+        <li>"Önceki" bağlantıları <b>en kısa yollar ağacı</b>nı oluşturur; yol, hedeften geriye izlenerek kurulur.</li>
+      </ol></div>
+  </div>
+  <div class="callout warn">Negatif ağırlıklı kenarlar varsa Dijkstra yanlış sonuç verebilir. Böyle graflar için <a href="../bellman-ford/index.html">Bellman-Ford</a> ya da tüm çiftler için <a href="../johnson/index.html">Johnson</a> kullanılır.</div>
+</section>
+
+<section id="ornekler" class="section">
+  <h2><span class="num">2</span>Adım adım örnekler</h2>
+  <p class="intro">Her örnek kendi oynatıcısıyla gelir: <b>Oynat</b> ile izleyin ya da ◀ ▶| ile adım adım ilerleyin. Sağdaki listeden istediğiniz adıma atlayabilirsiniz. Grafın altındaki panel algoritmanın o anki durumunu (kuyruk, tablo, matris…) gösterir.</p>
+  <div class="legend"><span style="--c:#f59e0b">işlenen düğüm</span><span style="--c:#3b82f6">kuyrukta / aday</span><span style="--c:#059669">tamamlanan</span><span style="--c:var(--accent)">en kısa yollar ağacı</span><span style="--c:#f59e0b">denenen kenar</span></div>
+  <div class="example card" id="ex1">
+    <div class="example-head"><span class="ex-no">Örnek 1</span><h3>Dijkstra(A): gevşetmeler ve kesinleşme</h3></div>
+    <p>B'nin mesafesi önce 4 bulunur, sonra C üzerinden 3'e iner. E ve F de birer kez daha iyileşir. Alttaki tablo d ve önceki değerlerini, kuyruk da sıradaki adayları gösterir.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex2">
+    <div class="example-head"><span class="ex-no">Örnek 2</span><h3>Yönlü graf: Dijkstra(S)</h3></div>
+    <p>Okların yönü önemlidir: dönüş yolları ayrı ağırlıklara sahiptir. Bazı düğümlere birden çok kez daha iyi yol bulunur.</p>
+    <div class="player"></div>
+  </div>
+  <div class="example card" id="ex3">
+    <div class="example-head"><span class="ex-no">Örnek 3</span><h3>Dijkstra(F): aynı graf, başka kaynak</h3></div>
+    <p>Örnek 1'deki graf bu kez F'den. En kısa yollar ağacı tamamen farklıdır, ama yönsüz grafta d(A, F) = d(F, A) = 13 kalır.</p>
+    <div class="player"></div>
+  </div>
+</section>
+
+<section id="deneme" class="section">
+  <h2><span class="num">3</span>Deneme alanı</h2>
+  <p class="intro">Hazır grafı ya da rastgele bir grafı seçin, başlangıç düğümünü değiştirin ve ağırlıkları karıştırarak en kısa yollar ağacının nasıl değiştiğini izleyin.</p>
+  <div class="card" id="lab"></div>
+</section>
+
+<section id="analiz" class="section">
+  <h2><span class="num">4</span>Karmaşıklık ve kullanım</h2>
+  <div class="card table-wrap mb">
+    <table>
+      <thead><tr><th>Öncelik kuyruğu</th><th>Süre</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>Dizi (her seferinde en küçüğü ara)</td><td>O(V²)</td><td>Yoğun graflar için iyi</td></tr>
+        <tr><td>İkili yığın (binary heap)</td><td class="good">O((V + E) log V)</td><td>Seyrek graflarda standart</td></tr>
+        <tr><td>Fibonacci yığını</td><td class="good">O(E + V log V)</td><td>Kuramsal en iyi; sabitleri büyük</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">Tek bir hedefe gidiliyorsa hedef PQ'dan çıktığı anda durulabilir. Navigasyon sistemleri bunu bir tahmin fonksiyonuyla hızlandırır (A* araması).</div>
+</section>
+
+<section id="quiz" class="section">
+  <h2><span class="num">5</span>Kendini sına</h2>
+  <div id="quizBox"></div>
+  <nav class="topic-nav" id="topicNav" data-slug="dijkstra" aria-label="Graf konuları"></nav>
+</section>
+</main>
+
+<footer class="foot"><span>Veri Yapıları 2 · Graflar · Dijkstra Algoritması</span><a href="../../index.html">← Tüm ders notları</a></footer>
+
+<script src="../../ortak/oynatici.js"></script>
+<script src="../../ortak/graf.js"></script>
+<script src="../../ortak/graf-konular.js"></script>
+<script>
+(function () {
+  "use strict";
+  const G = GR.graph;
+  const D = G({ nodes: "A 0 1.6, B 1.8 0, C 1.8 3.2, D 3.8 0, E 3.8 3.2, F 5.6 1.6", edges: "A B 4, A C 2, B C 1, B D 5, C D 8, C E 10, D E 2, D F 6, E F 3" });
+  const Y = G({ nodes: "S 0 1.6, A 2 0, B 2 3.2, C 4 0, D 4 3.2, T 6 1.6", edges: "S A 7, S B 2, B A 3, A C 4, B D 8, A B 2, C T 1, D C 2, D T 5, C D 1", directed: true });
+  GR.example("ex1", { graph: D, algo: "dijkstra", opts: { start: "A" } });
+  GR.example("ex2", { graph: Y, algo: "dijkstra", opts: { start: "S" } });
+  GR.example("ex3", { graph: D, algo: "dijkstra", opts: { start: "F" } });
+  GR.hero(document.getElementById("hero"), { graph: D, algo: "dijkstra", opts: { start: "A" } });
+  GR.lab(document.getElementById("lab"), { algo: "dijkstra", start: true, kind: "pos", presets: [{ name: "Yönsüz graf", graph: D, start: "A" }, { name: "Yönlü graf", graph: Y, start: "S" }] });
+  VY.quiz(document.getElementById("quizBox"), [
+    { q: "d(u) = 5, w(u, v) = 3 ve d(v) = 10 ise gevşetmeden sonra d(v) kaçtır?", opts: ["10", "8", "5", "3"], a: 1, why: "5 + 3 = 8 < 10 olduğu için d(v) 8'e iner." },
+    { q: "Dijkstra hangi durumda yanlış sonuç verebilir?", opts: ["Yönlü graf", "Negatif ağırlıklı kenar", "Döngülü graf", "Bağlı olmayan graf"], a: 1, why: "Kesinleşmiş bir düğüme sonradan negatif kenarla daha kısa yol bulunabilir." },
+    { q: "İkili yığınla Dijkstra'nın süresi nedir?", opts: ["O(V + E)", "O((V + E) log V)", "O(V³)", "O(V · E)"], a: 1, why: "Her düğüm bir kez çıkarılır, her kenar en fazla bir azaltma yapar; her yığın işlemi O(log V)." },
+    { q: "En kısa yolu (yalnızca uzunluğu değil) bulmak için ne saklanır?", opts: ["Dereceler", "Önceki düğüm", "Renkler", "Bitiş zamanları"], a: 1, why: "Hedeften önceki bağlantıları geriye izleyerek yol kurulur." }
+  ]);
+  VY.scrollspy();
+})();
+</script>
+<script src="../../ortak/portal-link.js" defer></script>
+</body>
+</html>
